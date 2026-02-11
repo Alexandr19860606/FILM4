@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/context_add_favorite"
+        android:title="@string/context_add_favorite" />
+
+    <item
+        android:id="@+id/context_watch_later"
+        android:title="@string/context_watch_later" />
+
+    <item
+        android:id="@+id/context_share"
+        android:title="@string/context_share" />
+
+    <item
+        android:id="@+id/context_info"
+        android:title="@string/context_info" />
+
+    <!-- Разделитель -->
+    <item android:id="@+id/context_divider">
+        <menu>
+            <item android:title="" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/context_delete"
+        android:title="@string/context_delete" />
+</menu>

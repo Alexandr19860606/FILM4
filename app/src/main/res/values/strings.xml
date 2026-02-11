@@ -1,3 +1,37 @@
 <resources>
     <string name="app_name">FILM4</string>
+    <string name="page_title">FILM4</string>  <!-- Добавили page_title -->
+    <string name="disclaimer">Картинки взяты с yandex</string>
+    <string name="welcome_message">Добро пожаловать в FILM4!\n\nЗдесь будет список фильмов</string>  <!-- Добавили welcome_message -->
+
+    <!-- Меню Toolbar -->
+    <string name="menu_search">Поиск</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_help">Помощь</string>
+    <string name="menu_about">О приложении</string>
+    <string name="menu_theme_light">Светлая тема</string>
+    <string name="menu_theme_dark">Темная тема</string>
+    <string name="menu_theme_auto">Авто</string>
+
+    <!-- Bottom Navigation -->
+    <string name="menu_home">Главная</string>
+    <string name="menu_favorites">Избранное</string>
+    <string name="menu_profile">Профиль</string>
+
+    <!-- Toast сообщения -->
+    <string name="toast_menu">Открыть меню навигации</string>
+    <string name="toast_menu_search">Открываем поиск фильмов</string>
+    <string name="toast_menu_favorites">Показываем избранное</string>
+    <string name="toast_menu_settings">Открываем настройки</string>
+    <string name="toast_menu_home">Возвращаемся на главную</string>
+    <string name="toast_menu_profile">Открываем профиль</string>
+    <string name="toast_menu_help">Открываем помощь</string>
+    <string name="toast_menu_about">Информация о приложении</string>
+
+    <!-- Контекстное меню -->
+    <string name="context_add_favorite">Добавить в избранное</string>
+    <string name="context_watch_later">Посмотреть позже</string>
+    <string name="context_share">Поделиться</string>
+    <string name="context_info">Информация о фильме</string>
+    <string name="context_delete">Удалить</string>
 </resources>

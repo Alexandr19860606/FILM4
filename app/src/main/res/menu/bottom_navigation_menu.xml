@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!--
+    BottomNavigationView отображает 3-5 элементов
+    Каждый item должен иметь:
+    - android:id - уникальный идентификатор
+    - android:title - текст под иконкой
+    - android:icon - иконка
+    -->
+
+    <!-- Элемент 1: Главная -->
+    <item
+        android:id="@+id/nav_home"
+        android:title="@string/menu_home"
+        android:icon="@drawable/ic_home"
+        android:contentDescription="Перейти на главную" />
+
+    <!-- Элемент 2: Избранное -->
+    <item
+        android:id="@+id/nav_favorites"
+        android:title="@string/menu_favorites"
+        android:icon="@drawable/ic_favorite"
+        android:contentDescription="Показать избранное" />
+
+    <!-- Элемент 3: Поиск -->
+    <item
+        android:id="@+id/nav_search"
+        android:title="@string/menu_search"
+        android:icon="@drawable/ic_search"
+        android:contentDescription="Открыть поиск" />
+
+    <!-- Элемент 4: Настройки -->
+    <item
+        android:id="@+id/nav_settings"
+        android:title="@string/menu_settings"
+        android:icon="@drawable/ic_settings"
+        android:contentDescription="Открыть настройки" />
+
+    <!-- Элемент 5: Профиль (опционально) -->
+    <item
+        android:id="@+id/nav_profile"
+        android:title="Профиль"
+        android:icon="@drawable/ic_person"
+        android:contentDescription="Открыть профиль" />
+</menu>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!--
+    Элемент меню "Поиск"
+    app:showAsAction="ifRoom" - показывает кнопку на тулбаре если есть место
+    app:showAsAction="always" - всегда показывает
+    app:showAsAction="never" - всегда в выпадающем меню
+    -->
+    <item
+        android:id="@+id/action_search"
+        android:title="@string/menu_search"
+        android:icon="@drawable/ic_search"
+        app:showAsAction="ifRoom" />
+
+    <!-- Элемент меню "Настройки" -->
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/menu_settings"
+        android:icon="@drawable/ic_settings"
+        app:showAsAction="ifRoom" />
+
+    <!-- Дополнительные элементы которые будут в выпадающем меню -->
+    <item
+        android:id="@+id/action_help"
+        android:title="Помощь"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_about"
+        android:title="О приложении"
+        app:showAsAction="never" />
+
+    <!-- Группа элементов с чек-марками -->
+    <group
+        android:id="@+id/group_theme"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/action_theme_light"
+            android:title="Светлая тема"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/action_theme_dark"
+            android:title="Темная тема"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/action_theme_auto"
+            android:title="Авто"
+            app:showAsAction="never"
+            android:checked="true" />
+    </group>
+</menu>
