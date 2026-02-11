@@ -7,186 +7,174 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 
 class MainActivity : AppCompatActivity() {
 
-    // Переменные для управления темой
-    private var currentTheme = "auto"
     private lateinit var toolbar: MaterialToolbar
     private lateinit var bottomNavigation: BottomNavigationView
-    private lateinit var contentCard: MaterialCardView
+    private var currentTheme = "auto"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Инициализация view
         toolbar = findViewById(R.id.topAppBar)
         bottomNavigation = findViewById(R.id.bottom_navigation)
 
-        // Находим content_card (если есть) или создаем безопасно
-        val contentCardView = findViewById<MaterialCardView?>(R.id.content_card)
-        if (contentCardView != null) {
-            contentCard = contentCardView
-        }
-
-        // Проверка и настройка темы
-        checkAndSetupTheme()
-
-        // Инициализация всех компонентов
-        initToolbar()
-        initBottomNavigation()
-
-        // Инициализируем contentCard только если он есть
-        if (::contentCard.isInitialized) {
-            initContentCard()
-        }
-
-       setupPosterClicks()
-
-        // Показать информацию о текущей теме
+        checkCurrentTheme()
+        setupToolbar()
+        setupBottomNavigation()
+        setupPosterClicks()
+        setupContentCard()
         showThemeInfo()
+        setupOnBackPressed()
     }
 
-    private fun checkAndSetupTheme() {
-        val currentNightMode = resources.configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK
-
-        when (currentNightMode) {
-            Configuration.UI_MODE_NIGHT_NO -> {
-                currentTheme = "light"
-                Log.d("THEME", "Light theme detected")
-            }
-            Configuration.UI_MODE_NIGHT_YES -> {
-                currentTheme = "dark"
-                Log.d("THEME", "Dark theme detected")
-            }
-            else -> {
-                currentTheme = "auto"
-                Log.d("THEME", "Auto theme mode")
-            }
+    private fun checkCurrentTheme() {
+        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        currentTheme = when (nightMode) {
+            Configuration.UI_MODE_NIGHT_NO -> "light"
+            Configuration.UI_MODE_NIGHT_YES -> "dark"
+            else -> "auto"
         }
+        Log.d("THEME", "Current theme: $currentTheme")
     }
 
-    private fun initToolbar() {
-        // Установка заголовка
-        toolbar.title = "Movie Finder"
+    private fun setupToolbar() {
+        toolbar.title = getString(R.string.page_title)
 
-        // Обработка клика по иконке навигации (меню слева)
         toolbar.setNavigationOnClickListener {
-            showToast("Открыть меню навигации")
-            showNavigationDrawer()
+            showToast(getString(R.string.toast_menu))
+            Snackbar.make(toolbar, "Navigation menu opened", Snackbar.LENGTH_SHORT).show()
         }
 
-        // Обработка кликов по элементам меню в Toolbar
         toolbar.setOnMenuItemClickListener { menuItem ->
             handleToolbarMenuClick(menuItem)
         }
     }
 
-    private fun showNavigationDrawer() {
-        Snackbar.make(
-            toolbar,
-            "Navigation Drawer будет реализован позже",
-            Snackbar.LENGTH_SHORT
-        ).setAction("OK") {}.show()
-    }
-
-    private fun handleToolbarMenuClick(menuItem: MenuItem): Boolean {
-        return when (menuItem.itemId) {
+    private fun handleToolbarMenuClick(item: MenuItem): Boolean {
+        return when (item.itemId) {
             R.id.action_search -> {
                 showSearchScreen()
                 true
             }
+
             R.id.action_settings -> {
                 showSettingsScreen()
                 true
             }
+
             R.id.action_help -> {
-                showHelpDialog()
+                showToast("Help")
                 true
             }
+
             R.id.action_about -> {
-                showAboutDialog()
+                showToast("Film4 v1.0")
                 true
             }
+
             R.id.action_theme_light -> {
                 setAppTheme(AppCompatDelegate.MODE_NIGHT_NO)
                 true
             }
+
             R.id.action_theme_dark -> {
                 setAppTheme(AppCompatDelegate.MODE_NIGHT_YES)
                 true
             }
+
             R.id.action_theme_auto -> {
                 setAppTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
                 true
             }
+
             else -> false
         }
     }
 
-    private fun initBottomNavigation() {
-        bottomNavigation.setOnNavigationItemSelectedListener { menuItem ->
-            handleBottomNavClick(menuItem)
+    private fun setupBottomNavigation() {
+        bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    showHomeScreen()
+                    true
+                }
+
+                R.id.nav_favorites -> {
+                    showFavoritesScreen()
+                    true
+                }
+
+                R.id.nav_search -> {
+                    showSearchScreen()
+                    true
+                }
+
+                R.id.nav_settings -> {
+                    showSettingsScreen()
+                    true
+                }
+
+                R.id.nav_profile -> {
+                    showProfileScreen()
+                    true
+                }
+
+                else -> false
+            }
         }
 
-        // Обработка повторного нажатия на уже выбранный элемент
-        bottomNavigation.setOnNavigationItemReselectedListener { menuItem ->
-            handleBottomNavReselected(menuItem)
+        bottomNavigation.setOnItemReselectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    showToast("Already on home screen")
+                }
+
+                R.id.nav_favorites -> {
+                    showToast("Refreshing favorites")
+                }
+
+                else -> {}
+            }
         }
 
-        // Установим выбранный элемент (по умолчанию Главная)
         bottomNavigation.selectedItemId = R.id.nav_home
     }
 
-    private fun handleBottomNavClick(menuItem: MenuItem): Boolean {
-        return when (menuItem.itemId) {
-            R.id.nav_home -> {
-                showHomeScreen()
-                true
-            }
-            R.id.nav_favorites -> {
-                showFavoritesScreen()
-                true
-            }
-            R.id.nav_search -> {
-                showSearchScreen()
-                true
-            }
-            R.id.nav_settings -> {
-                showSettingsScreen()
-                true
-            }
-            R.id.nav_profile -> {
-                showProfileScreen()
-                true
-            }
-            else -> false
-        }
-    }
+    private fun setupPosterClicks() {
+        val posterIds = listOf(R.id.imageView1, R.id.imageView2, R.id.imageView3, R.id.imageView4)
+        val movieTitles =
+            listOf("Interstellar", "Inception", "The Matrix", "The Shawshank Redemption")
 
-    private fun handleBottomNavReselected(menuItem: MenuItem) {
-        when (menuItem.itemId) {
-            R.id.nav_home -> {
-                scrollToTop()
+        posterIds.forEachIndexed { index, id ->
+            val poster = findViewById<ImageView?>(id)
+            poster?.setOnClickListener {
+                Snackbar.make(toolbar, "Opening: ${movieTitles[index]}", Snackbar.LENGTH_LONG)
+                    .setAction("Details") {
+                        showToast("Movie details")
+                    }
+                    .show()
             }
-            R.id.nav_favorites -> {
-                refreshFavorites()
+
+            poster?.setOnLongClickListener {
+                showToast("Add to favorites")
+                true
             }
         }
     }
 
-    private fun initContentCard() {
-        // Анимация при касании карточки
-        contentCard.setOnClickListener {
+    private fun setupContentCard() {
+        val contentCard = findViewById<MaterialCardView?>(R.id.content_card)
+        contentCard?.setOnClickListener {
             contentCard.animate()
                 .scaleX(0.98f)
                 .scaleY(0.98f)
@@ -199,144 +187,43 @@ class MainActivity : AppCompatActivity() {
                         .start()
                 }
                 .start()
-
-            showToast("Карточка контента нажата")
-        }
-
-        // Длинное нажатие на карточку
-        contentCard.setOnLongClickListener {
-            showCardOptions()
-            true
-        }
-    }
-
-    private fun setupPosterClicks() {
-        // Находим постеры с проверкой на null
-        val imageView1 = findViewById<ImageView?>(R.id.imageView1)
-        val imageView2 = findViewById<ImageView?>(R.id.imageView2)
-        val imageView3 = findViewById<ImageView?>(R.id.imageView3)
-        val imageView4 = findViewById<ImageView?>(R.id.imageView4)
-
-        val posters = listOfNotNull(imageView1, imageView2, imageView3, imageView4)
-
-        // Назначение обработчиков для каждого постера
-        posters.forEachIndexed { index, poster ->
-            poster.setOnClickListener {
-                showMovieDetails(index + 1)
-            }
-
-            poster.setOnLongClickListener {
-                showPosterOptions(index + 1)
-                true
-            }
+            showToast("Content card clicked")
         }
     }
 
     private fun showHomeScreen() {
-        updateContent("Главная", "Популярные фильмы этой недели")
-        showToast("Возвращаемся на главную")
+        showToast(getString(R.string.toast_home))
     }
 
     private fun showFavoritesScreen() {
-        updateContent("Избранное", "Ваши любимые фильмы")
-        showToast("Показываем избранное")
+        showToast(getString(R.string.toast_favorites))
     }
 
     private fun showSearchScreen() {
-        updateContent("Поиск", "Найдите фильмы по названию, жанру или году")
-        showToast("Открываем поиск фильмов")
+        showToast(getString(R.string.toast_search))
     }
 
     private fun showSettingsScreen() {
-        updateContent("Настройки", "Настройте приложение под себя")
-        showToast("Открываем настройки")
+        showToast(getString(R.string.toast_settings))
     }
 
     private fun showProfileScreen() {
-        updateContent("Профиль", "Ваш аккаунт и история просмотров")
-        showToast("Открываем профиль")
+        showToast(getString(R.string.toast_profile))
     }
 
-    private fun showMovieDetails(movieNumber: Int) {
-        val movieTitles = listOf(
-            "Интерстеллар",
-            "Начало",
-            "Матрица",
-            "Побег из Шоушенка"
-        )
-
-        Snackbar.make(
-            toolbar,
-            "Открываем детали фильма: ${movieTitles.getOrNull(movieNumber - 1) ?: "Фильм $movieNumber"}",
-            Snackbar.LENGTH_LONG
-        ).setAction("Подробнее") {
-            showToast("Переход к деталям фильма")
-        }.show()
-    }
-
-    private fun showPosterOptions(movieNumber: Int) {
-        showToast("Опции для постера фильма $movieNumber")
-    }
-
-    private fun showCardOptions() {
-        showToast("Опции карточки контента")
-    }
-
-    private fun scrollToTop() {
-        showToast("Прокрутка к началу")
-    }
-
-    private fun refreshFavorites() {
-        showToast("Обновление избранного...")
-    }
-
-    private fun showHelpDialog() {
-        showToast("Открываем помощь")
-    }
-
-    private fun showAboutDialog() {
-        showToast("Информация о приложении")
-    }
-
-    private fun setAppTheme(themeMode: Int) {
-        AppCompatDelegate.setDefaultNightMode(themeMode)
-
-        // Сохраняем выбор пользователя
-        when (themeMode) {
-            AppCompatDelegate.MODE_NIGHT_NO -> {
-                currentTheme = "light"
-                showToast("Установлена светлая тема")
-            }
-            AppCompatDelegate.MODE_NIGHT_YES -> {
-                currentTheme = "dark"
-                showToast("Установлена темная тема")
-            }
-            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> {
-                currentTheme = "auto"
-                showToast("Тема следует системным настройкам")
-            }
-        }
-
-        // Пересоздать активити для применения темы
+    private fun setAppTheme(mode: Int) {
+        AppCompatDelegate.setDefaultNightMode(mode)
+        showToast("Theme changed")
         recreate()
-    }
-
-    private fun updateContent(section: String, description: String) {
-        Log.d("CONTENT", "Switching to section: $section")
     }
 
     private fun showThemeInfo() {
         val themeName = when (currentTheme) {
-            "light" -> "Светлая"
-            "dark" -> "Темная"
-            else -> "Авто"
+            "light" -> "Light"
+            "dark" -> "Dark"
+            else -> "Auto"
         }
-
-        Snackbar.make(
-            toolbar,
-            "Текущая тема: $themeName",
-            Snackbar.LENGTH_SHORT
-        ).show()
+        Snackbar.make(toolbar, "Theme: $themeName", Snackbar.LENGTH_SHORT).show()
     }
 
     private fun showToast(message: String) {
@@ -348,37 +235,17 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            android.R.id.home -> {
-                onBackPressedDispatcher.onBackPressed()
-                true
+    private fun setupOnBackPressed() {
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (bottomNavigation.selectedItemId != R.id.nav_home) {
+                    bottomNavigation.selectedItemId = R.id.nav_home
+                    showHomeScreen()
+                } else {
+                    finish()
+                }
             }
-            else -> super.onOptionsItemSelected(item)
         }
-    }
-
-    override fun onBackPressed() {
-        if (bottomNavigation.selectedItemId != R.id.nav_home) {
-            bottomNavigation.selectedItemId = R.id.nav_home
-            showHomeScreen()
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        Log.d("LIFECYCLE", "MainActivity resumed")
-    }
-
-    override fun onPause() {
-        super.onPause()
-        Log.d("LIFECYCLE", "MainActivity paused")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d("LIFECYCLE", "MainActivity destroyed")
+        onBackPressedDispatcher.addCallback(this, callback)
     }
 }

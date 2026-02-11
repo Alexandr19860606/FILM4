@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">FILM4</string>
-    <string name="page_title">FILM4</string>  <!-- Добавили page_title -->
+    <string name="app_name">Film4</string>
+    <string name="page_title">Film4</string>
     <string name="disclaimer">Картинки взяты с yandex</string>
-    <string name="welcome_message">Добро пожаловать в FILM4!\n\nЗдесь будет список фильмов</string>  <!-- Добавили welcome_message -->
+    <string name="welcome_message">Добро пожаловать в Film4!\n\nЗдесь будет список фильмов</string>
 
-    <!-- Меню Toolbar -->
+    <!-- Toolbar menu -->
     <string name="menu_search">Поиск</string>
     <string name="menu_settings">Настройки</string>
     <string name="menu_help">Помощь</string>
@@ -13,25 +13,19 @@
     <string name="menu_theme_dark">Темная тема</string>
     <string name="menu_theme_auto">Авто</string>
 
-    <!-- Bottom Navigation -->
-    <string name="menu_home">Главная</string>
-    <string name="menu_favorites">Избранное</string>
-    <string name="menu_profile">Профиль</string>
+    <!-- Bottom navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_profile">Профиль</string>
 
-    <!-- Toast сообщения -->
+    <!-- Toast messages -->
     <string name="toast_menu">Открыть меню навигации</string>
-    <string name="toast_menu_search">Открываем поиск фильмов</string>
-    <string name="toast_menu_favorites">Показываем избранное</string>
-    <string name="toast_menu_settings">Открываем настройки</string>
-    <string name="toast_menu_home">Возвращаемся на главную</string>
-    <string name="toast_menu_profile">Открываем профиль</string>
-    <string name="toast_menu_help">Открываем помощь</string>
-    <string name="toast_menu_about">Информация о приложении</string>
+    <string name="toast_search">Открываем поиск фильмов</string>
+    <string name="toast_favorites">Показываем избранное</string>
+    <string name="toast_settings">Открываем настройки</string>
+    <string name="toast_home">Возвращаемся на главную</string>
+    <string name="toast_profile">Открываем профиль</string>
 
-    <!-- Контекстное меню -->
-    <string name="context_add_favorite">Добавить в избранное</string>
-    <string name="context_watch_later">Посмотреть позже</string>
-    <string name="context_share">Поделиться</string>
-    <string name="context_info">Информация о фильме</string>
-    <string name="context_delete">Удалить</string>
 </resources>
