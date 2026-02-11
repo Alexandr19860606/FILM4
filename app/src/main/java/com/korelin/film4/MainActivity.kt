@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
 
         toolbar.setNavigationOnClickListener {
             showToast(getString(R.string.toast_menu))
-            Snackbar.make(toolbar, "Navigation menu opened", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(toolbar, getString(R.string.navigation_menu_opened), Snackbar.LENGTH_SHORT).show()
         }
 
         toolbar.setOnMenuItemClickListener { menuItem ->
@@ -223,11 +223,13 @@ class MainActivity : AppCompatActivity() {
             "dark" -> "Dark"
             else -> "Auto"
         }
-        Snackbar.make(toolbar, "Theme: $themeName", Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(/* view = */ toolbar, /* text = */
+            "Theme: $themeName", /* duration = */
+            Snackbar.LENGTH_SHORT).show()
     }
 
     private fun showToast(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        Toast.makeText(/* context = */ this, /* text = */ message, /* duration = */ Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -236,7 +238,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupOnBackPressed() {
-        val callback = object : OnBackPressedCallback(true) {
+        val callback = object : OnBackPressedCallback(enabled = true) {
             override fun handleOnBackPressed() {
                 if (bottomNavigation.selectedItemId != R.id.nav_home) {
                     bottomNavigation.selectedItemId = R.id.nav_home
@@ -246,6 +248,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        onBackPressedDispatcher.addCallback(this, callback)
+        onBackPressedDispatcher.addCallback(owner = this, onBackPressedCallback = callback)
     }
 }

@@ -57,7 +57,7 @@
                 android:maxWidth="200dp"
                 android:maxHeight="300dp"
                 android:src="@drawable/poster_1"
-                android:contentDescription="Movie poster 1" />
+                android:contentDescription="@string/poster_description" />
 
             <ImageView
                 android:id="@+id/imageView2"
@@ -70,7 +70,7 @@
                 android:maxWidth="200dp"
                 android:maxHeight="300dp"
                 android:src="@drawable/poster_2"
-                android:contentDescription="Movie poster 2" />
+                android:contentDescription="@string/poster_description" />
 
             <ImageView
                 android:id="@+id/imageView3"
@@ -83,7 +83,7 @@
                 android:maxWidth="200dp"
                 android:maxHeight="300dp"
                 android:src="@drawable/poster_3"
-                android:contentDescription="Movie poster 3" />
+                android:contentDescription="@string/poster_description" />
 
             <ImageView
                 android:id="@+id/imageView4"
@@ -96,7 +96,7 @@
                 android:maxWidth="200dp"
                 android:maxHeight="300dp"
                 android:src="@drawable/poster_4"
-                android:contentDescription="Movie poster 4" />
+                android:contentDescription="@string/poster_description" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

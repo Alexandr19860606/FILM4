@@ -3,6 +3,7 @@
     <string name="page_title">Film4</string>
     <string name="disclaimer">Картинки взяты с yandex</string>
     <string name="welcome_message">Добро пожаловать в Film4!\n\nЗдесь будет список фильмов</string>
+    <string name="poster_description">Movie poster</string>
 
     <!-- Toolbar menu -->
     <string name="menu_search">Поиск</string>
@@ -27,5 +28,18 @@
     <string name="toast_settings">Открываем настройки</string>
     <string name="toast_home">Возвращаемся на главную</string>
     <string name="toast_profile">Открываем профиль</string>
+    <string name="navigation_menu_opened">Navigation menu opened</string>
+    <string name="help">Help</string>
+    <string name="about">Film4 v1.0</string>
+    <string name="already_on_home">Already on home screen</string>
+    <string name="refreshing_favorites">Refreshing favorites</string>
+    <string name="movie_details">Movie details</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="content_card_clicked">Content card clicked</string>
+    <string name="theme_changed">Theme changed</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme">Theme: %s</string>
 
 </resources>
