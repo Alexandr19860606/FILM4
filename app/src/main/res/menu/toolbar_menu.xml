@@ -26,7 +26,7 @@
 
     <item
         android:id="@+id/action_theme"
-        android:title="Тема">
+        android:title="@string/menu_theme">
         <menu>
             <item
                 android:id="@+id/action_theme_light"

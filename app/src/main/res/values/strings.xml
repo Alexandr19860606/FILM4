@@ -41,5 +41,10 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_auto">Auto</string>
     <string name="theme">Theme: %s</string>
+    <string name="menu_theme">Тема</string>
+    <string name="poster_1">Постер фильма 1</string>
+    <string name="poster_2">Постер фильма 2</string>
+    <string name="poster_3">Постер фильма 3</string>
+    <string name="poster_4">Постер фильма 4</string>
 
 </resources>
