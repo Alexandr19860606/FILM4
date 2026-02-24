@@ -42,9 +42,22 @@
     <string name="theme_auto">Auto</string>
     <string name="theme">Theme: %s</string>
     <string name="menu_theme">Тема</string>
-    <string name="poster_1">Постер фильма 1</string>
-    <string name="poster_2">Постер фильма 2</string>
-    <string name="poster_3">Постер фильма 3</string>
-    <string name="poster_4">Постер фильма 4</string>
 
+    <!-- Названия фильмов -->
+    <string name="movie_1">Интерстеллар</string>
+    <string name="movie_2">Начало</string>
+    <string name="movie_3">Матрица</string>
+    <string name="movie_4">Побег из Шоушенка</string>
+
+    <!-- Описания постеров -->
+    <string name="poster_1">Постер фильма Интерстеллар</string>
+    <string name="poster_2">Постер фильма Начало</string>
+    <string name="poster_3">Постер фильма Матрица</string>
+    <string name="poster_4">Постер фильма Побег из Шоушенка</string>
+
+    <!-- Для новых постеров -->
+    <string name="poster_1_new">Крепкий орешек постер</string>
+    <string name="poster_2_new">Терминатор постер</string>
+    <string name="poster_3_new">Рэмбо постер</string>
+    <string name="poster_4_new">Матрица постер</string>
 </resources>
