@@ -19,6 +19,9 @@ class DetailsFragment : Fragment() {
     private lateinit var posterImage: ImageView
     private lateinit var descriptionText: TextView
     private lateinit var shareFab: FloatingActionButton
+    private lateinit var favoriteFab: FloatingActionButton
+
+    private var currentFilm: Film? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,33 +37,70 @@ class DetailsFragment : Fragment() {
         collapsingToolbar = view.findViewById(R.id.toolbar_layout)
         posterImage = view.findViewById(R.id.details_poster)
         descriptionText = view.findViewById(R.id.details_description)
-        shareFab = view.findViewById(R.id.details_fab)
+        shareFab = view.findViewById(R.id.details_fab_share)
+        favoriteFab = view.findViewById(R.id.details_fab_favorites)
 
-        // Настройка тулбара
+        // Настраиваем тулбар
         (requireActivity() as MainActivity).setSupportActionBar(toolbar)
         (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        (requireActivity() as MainActivity).supportActionBar?.title = ""
 
         // Получаем фильм из аргументов
-        val film = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        currentFilm = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             arguments?.getParcelable("film", Film::class.java)
         } else {
             @Suppress("DEPRECATION")
             arguments?.getParcelable("film") as? Film
         }
 
-        film?.let {
-            collapsingToolbar.title = it.title
-            posterImage.setImageResource(it.poster)
-            descriptionText.text = it.description
+        currentFilm?.let { film ->
+            collapsingToolbar.title = film.title
+            posterImage.setImageResource(film.poster)
+            descriptionText.text = film.description
+
+            // Устанавливаем правильную иконку для избранного
+            updateFavoriteIcon(film.isInFavorites)
         }
 
+        // Обработка кнопки "Поделиться"
         shareFab.setOnClickListener {
-            val shareIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-                putExtra(Intent.EXTRA_TEXT, "Посмотрите фильм: ${film?.title}")
-                type = "text/plain"
+            currentFilm?.let { film ->
+                val intent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    putExtra(Intent.EXTRA_TEXT,
+                        "Check out this film: ${film.title} \n\n ${film.description}")
+                    type = "text/plain"
+                }
+                startActivity(Intent.createChooser(intent, "Share To:"))
             }
-            startActivity(Intent.createChooser(shareIntent, "Поделиться фильмом"))
+        }
+
+        // Обработка кнопки "Избранное"
+        favoriteFab.setOnClickListener {
+            currentFilm?.let { film ->
+                film.isInFavorites = !film.isInFavorites
+                updateFavoriteIcon(film.isInFavorites)
+
+                // Показываем уведомление
+                val message = if (film.isInFavorites)
+                    "Добавлено в избранное"
+                else
+                    "Удалено из избранного"
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Обработка навигации
+        toolbar.setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private fun updateFavoriteIcon(isInFavorites: Boolean) {
+        if (isInFavorites) {
+            favoriteFab.setImageResource(R.drawable.ic_baseline_favorite_24)
+        } else {
+            favoriteFab.setImageResource(R.drawable.ic_baseline_favorite_border_24)
         }
     }
 }

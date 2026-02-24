@@ -22,10 +22,10 @@ class HomeFragment : Fragment() {
     private lateinit var disclaimer: TextView
 
     private val filmsDataBase = listOf(
-        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество..."),
-        Film("Терминатор", R.drawable.terminator, "Киборг-убийца прибывает из будущего в 1984 год..."),
-        Film("Рэмбо", R.drawable.rambo, "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь..."),
-        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон, известный в сети как хакер Нео...")
+        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество...", true),
+        Film("Терминатор", R.drawable.terminator, "Киборг-убийца прибывает из будущего в 1984 год...", false),
+        Film("Рэмбо", R.drawable.rambo, "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь...", true),
+        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон, известный в сети как хакер Нео...", false)
     )
 
     override fun onCreateView(
