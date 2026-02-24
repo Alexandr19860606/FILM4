@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 
 class FilmViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     private val title: TextView = itemView.findViewById(R.id.title)
@@ -13,8 +14,13 @@ class FilmViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
     fun bind(film: Film, clickListener: FilmListRecyclerAdapter.OnItemClickListener) {
         title.text = film.title
-        poster.setImageResource(film.poster)
         description.text = film.description
+
+        // Используем Glide для загрузки изображения
+        Glide.with(itemView.context)
+            .load(film.poster)
+            .centerCrop()
+            .into(poster)
 
         container.setOnClickListener {
             clickListener.click(film)

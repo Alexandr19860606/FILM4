@@ -4,9 +4,12 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.activity.OnBackPressedCallback
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
@@ -26,7 +29,6 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigation()
         setupBackPressedDispatcher()
 
-        // Запускаем HomeFragment при старте
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
@@ -36,6 +38,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun replaceFragmentWithAnimation(fragment: Fragment, tag: String? = null) {
+        supportFragmentManager
+            .beginTransaction()
+            .setCustomAnimations(
+                R.anim.slide_in_right,
+                R.anim.slide_out_left,
+                R.anim.slide_in_left,
+                R.anim.slide_out_right
+            )
+            .replace(R.id.fragment_placeholder, fragment)
+            .addToBackStack(tag)
+            .commit()
+    }
+
     fun launchDetailsFragment(film: Film) {
         val bundle = Bundle().apply {
             putParcelable("film", film)
@@ -43,24 +59,19 @@ class MainActivity : AppCompatActivity() {
         val fragment = DetailsFragment().apply {
             arguments = bundle
         }
-
-        supportFragmentManager
-            .beginTransaction()
-            .replace(R.id.fragment_placeholder, fragment)
-            .addToBackStack("details")
-            .commit()
+        replaceFragmentWithAnimation(fragment, "details")
     }
 
     private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.nav_home -> {
-                    // Возвращаемся на главный экран
-                    supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                    supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
                     true
                 }
                 R.id.nav_favorites -> {
-                    Toast.makeText(this, "Избранное", Toast.LENGTH_SHORT).show()
+                    val fragment = FavoritesFragment()
+                    replaceFragmentWithAnimation(fragment, "favorites")
                     true
                 }
                 R.id.nav_search -> {
@@ -83,11 +94,9 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackPressedDispatcher() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (supportFragmentManager.backStackEntryCount > 0) {
-                    // Если есть фрагменты в стеке, возвращаемся назад
+                if (supportFragmentManager.backStackEntryCount > 1) {
                     supportFragmentManager.popBackStack()
                 } else {
-                    // Если это корневой экран, показываем диалог подтверждения выхода
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("Выход")
                         .setMessage("Вы действительно хотите выйти из приложения?")
@@ -105,10 +114,10 @@ class MainActivity : AppCompatActivity() {
         menuInflater.inflate(R.menu.toolbar_menu, menu)
         return true
     }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
-                // Обработка кнопки "Назад" в тулбаре
                 onBackPressedDispatcher.onBackPressed()
                 true
             }

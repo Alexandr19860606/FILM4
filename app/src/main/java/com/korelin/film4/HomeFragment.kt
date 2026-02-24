@@ -1,7 +1,10 @@
 package com.korelin.film4
 
 import android.os.Bundle
-import android.util.Log
+import android.transition.Slide
+import android.transition.TransitionManager
+import android.transition.TransitionSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,12 +13,17 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 
 class HomeFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchView: SearchView
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
+    private lateinit var rootView: ViewGroup
+
+    // Флаг для отслеживания первого запуска
+    private var isFirstStart = true
 
     // База данных фильмов
     private val filmsDataBase = listOf(
@@ -51,8 +59,49 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView = view.findViewById(R.id.main_recycler)
-        searchView = view.findViewById(R.id.search_view)
+        rootView = view.findViewById(R.id.home_fragment_root)
+
+        // Создаем сцену
+        val scene = android.transition.Scene.getSceneForLayout(
+            rootView,
+            R.layout.merge_home_screen_content,
+            requireContext()
+        )
+
+        // При первом запуске используем кастомную анимацию
+        if (isFirstStart) {
+            enterWithCustomAnimation(scene)
+            isFirstStart = false
+        } else {
+            // При последующих запусках используем стандартную анимацию
+            android.transition.TransitionManager.go(scene)
+        }
+
+        // Инициализируем view после загрузки сцены
+        initViews()
+    }
+
+    private fun enterWithCustomAnimation(scene: android.transition.Scene) {
+        // Создаем анимацию выезда поля поиска сверху
+        val searchSlide = Slide(Gravity.TOP).addTarget(R.id.search_view)
+
+        // Создаем анимацию выезда RV снизу
+        val recyclerSlide = Slide(Gravity.BOTTOM).addTarget(R.id.main_recycler)
+
+        // Создаем TransitionSet, который объединит все анимации
+        val customTransition = TransitionSet().apply {
+            duration = 500
+            addTransition(recyclerSlide)
+            addTransition(searchSlide)
+        }
+
+        // Запускаем сцену с кастомной анимацией
+        android.transition.TransitionManager.go(scene, customTransition)
+    }
+
+    private fun initViews() {
+        recyclerView = rootView.findViewById(R.id.main_recycler)
+        searchView = rootView.findViewById(R.id.search_view)
 
         setupRecyclerView()
         setupSearchView()
@@ -73,20 +122,16 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupSearchView() {
-        // Убеждаемся, что SearchView не в иконифицированном режиме
         searchView.isIconified = false
-        searchView.isSubmitButtonEnabled = true
         searchView.queryHint = "Введите название фильма..."
 
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                Log.d("SearchView", "onQueryTextSubmit: $query")
                 query?.let { performSearch(it) }
                 return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                Log.d("SearchView", "onQueryTextChange: $newText")
                 if (newText.isNullOrEmpty()) {
                     filmsAdapter.addItems(filmsDataBase)
                     return true
@@ -95,18 +140,9 @@ class HomeFragment : Fragment() {
                 return true
             }
         })
-
-        // Обработка закрытия поиска
-        searchView.setOnCloseListener {
-            Log.d("SearchView", "onClose")
-            filmsAdapter.addItems(filmsDataBase)
-            false
-        }
     }
 
     private fun performSearch(query: String) {
-        Log.d("SearchView", "performSearch: $query")
-
         val result = filmsDataBase.filter { film ->
             film.title.contains(query, ignoreCase = true)
         }
