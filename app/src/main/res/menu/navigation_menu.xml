@@ -2,30 +2,23 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/nav_home"
-        android:icon="@android:drawable/ic_menu_gallery"
-        android:title="@string/nav_home" />
+        android:id="@+id/home"
+        android:icon="@drawable/ic_baseline_home_24"
+        android:title="Главная" />
 
     <item
-        android:id="@+id/nav_favorites"
+        android:id="@+id/favorites"
         android:icon="@android:drawable/ic_menu_myplaces"
-        android:title="@string/nav_favorites" />
+        android:title="Избранное" />
 
     <item
-        android:id="@+id/nav_search"
-        android:icon="@android:drawable/ic_menu_search"
-        android:title="@string/nav_search" />
+        android:id="@+id/watch_later"
+        android:icon="@android:drawable/ic_menu_slideshow"
+        android:title="Посмотреть позже" />
 
     <item
-        android:id="@+id/nav_settings"
-        android:icon="@android:drawable/ic_menu_preferences"
-        android:title="@string/nav_settings" />
-
-    <item
-        android:id="@+id/nav_profile"
-        android:icon="@android:drawable/ic_menu_edit"
-        android:title="@string/nav_profile" />
-
-
+        android:id="@+id/selections"
+        android:icon="@android:drawable/ic_menu_gallery"
+        android:title="Подборки" />
 
 </menu>

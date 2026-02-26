@@ -5,12 +5,16 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.korelin.film4.HomeFragment
+import com.korelin.film4.FavoritesFragment
+import com.korelin.film4.WatchLaterFragment
+import com.korelin.film4.SelectionsFragment
+import com.korelin.film4.DetailsFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,58 +36,47 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .add(R.id.fragment_placeholder, HomeFragment())
+                .add(R.id.fragment_placeholder, HomeFragment(), "home")
                 .addToBackStack(null)
                 .commit()
         }
     }
 
-    fun replaceFragmentWithAnimation(fragment: Fragment, tag: String? = null) {
+    private fun checkFragmentExistence(tag: String): Fragment? = supportFragmentManager.findFragmentByTag(tag)
+
+    private fun changeFragment(fragment: Fragment, tag: String) {
         supportFragmentManager
             .beginTransaction()
-            .setCustomAnimations(
-                R.anim.slide_in_right,
-                R.anim.slide_out_left,
-                R.anim.slide_in_left,
-                R.anim.slide_out_right
-            )
-            .replace(R.id.fragment_placeholder, fragment)
-            .addToBackStack(tag)
+            .replace(R.id.fragment_placeholder, fragment, tag)
+            .addToBackStack(null)
             .commit()
-    }
-
-    fun launchDetailsFragment(film: Film) {
-        val bundle = Bundle().apply {
-            putParcelable("film", film)
-        }
-        val fragment = DetailsFragment().apply {
-            arguments = bundle
-        }
-        replaceFragmentWithAnimation(fragment, "details")
     }
 
     private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.nav_home -> {
-                    supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                R.id.home -> {
+                    val tag = "home"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: HomeFragment(), tag)
                     true
                 }
-                R.id.nav_favorites -> {
-                    val fragment = FavoritesFragment()
-                    replaceFragmentWithAnimation(fragment, "favorites")
+                R.id.favorites -> {
+                    val tag = "favorites"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: FavoritesFragment(), tag)
                     true
                 }
-                R.id.nav_search -> {
-                    Toast.makeText(this, "Поиск", Toast.LENGTH_SHORT).show()
+                R.id.watch_later -> {
+                    val tag = "watch_later"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: WatchLaterFragment(), tag)
                     true
                 }
-                R.id.nav_settings -> {
-                    Toast.makeText(this, "Настройки", Toast.LENGTH_SHORT).show()
-                    true
-                }
-                R.id.nav_profile -> {
-                    Toast.makeText(this, "Профиль", Toast.LENGTH_SHORT).show()
+                R.id.selections -> {
+                    val tag = "selections"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: SelectionsFragment(), tag)
                     true
                 }
                 else -> false
@@ -108,6 +101,21 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    fun launchDetailsFragment(film: Film) {
+        val bundle = Bundle().apply {
+            putParcelable("film", film)
+        }
+        val fragment = DetailsFragment().apply {
+            arguments = bundle
+        }
+
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.fragment_placeholder, fragment, "details")
+            .addToBackStack("details")
+            .commit()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {

@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +13,24 @@ import androidx.recyclerview.widget.RecyclerView
 class FavoritesFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
+    private lateinit var servicesRecycler: RecyclerView
+    private lateinit var emptyTextView: TextView
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
+    private lateinit var servicesAdapter: ServicesAdapter
+
+    // Временные данные для избранного
+    private val favoritesDataBase = listOf(
+        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество, чтобы помириться с женой. Но праздник превращается в кошмар, когда небоскреб захватывают террористы."),
+        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон, известный в сети как хакер Нео, узнает правду: мир, в котором он живет - всего лишь виртуальная симуляция.")
+    )
+
+    // Список онлайн-кинотеатров
+    private val servicesList = listOf(
+        OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
+        OnlineService("Okko", R.drawable.ic_okko, "https://okko.tv", "Смотреть на Okko"),
+        OnlineService("Кинопоиск", R.drawable.ic_kinopoisk, "https://kinopoisk.ru", "Смотреть на Кинопоиске"),
+        OnlineService("IVI", R.drawable.ic_ivi, "https://ivi.ru", "Смотреть на IVI")
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -24,12 +43,14 @@ class FavoritesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         recyclerView = view.findViewById(R.id.favorites_recycler)
+        servicesRecycler = view.findViewById(R.id.services_recycler)
+        emptyTextView = view.findViewById(R.id.empty_text)
 
         setupRecyclerView()
+        setupServicesRecycler()
 
-        // Получаем список избранных фильмов (пока пустой)
-        val favoritesList = listOf<Film>()
-        filmsAdapter.addItems(favoritesList)
+        // Запускаем анимацию (позиция 2 для избранного)
+        AnimationHelper.performFragmentCircularRevealAnimation(view, requireActivity(), 2)
     }
 
     private fun setupRecyclerView() {
@@ -39,11 +60,22 @@ class FavoritesFragment : Fragment() {
             }
         })
 
-        recyclerView.apply {
-            adapter = filmsAdapter
-            layoutManager = LinearLayoutManager(requireContext())
-            val decorator = TopSpacingItemDecoration(8)
-            addItemDecoration(decorator)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = filmsAdapter
+
+        if (favoritesDataBase.isEmpty()) {
+            emptyTextView.visibility = View.VISIBLE
+            recyclerView.visibility = View.GONE
+        } else {
+            emptyTextView.visibility = View.GONE
+            recyclerView.visibility = View.VISIBLE
+            filmsAdapter.addItems(favoritesDataBase)
         }
+    }
+
+    private fun setupServicesRecycler() {
+        servicesAdapter = ServicesAdapter(servicesList)
+        servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
+        servicesRecycler.adapter = servicesAdapter
     }
 }
