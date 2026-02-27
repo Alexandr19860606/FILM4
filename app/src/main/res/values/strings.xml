@@ -1,3 +1,65 @@
 <resources>
-    <string name="app_name">FILM4</string>
+    <string name="app_name">Film4</string>
+    <string name="page_title">Film4</string>
+    <string name="disclaimer">Картинки взяты с yandex</string>
+    <string name="welcome_message">Добро пожаловать в Film4!\n\nЗдесь будет список фильмов</string>
+    <string name="poster_description">Movie poster</string>
+
+    <!-- Toolbar menu -->
+    <string name="menu_search">Поиск</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_help">Помощь</string>
+    <string name="menu_about">О приложении</string>
+    <string name="menu_theme_light">Светлая тема</string>
+    <string name="menu_theme_dark">Темная тема</string>
+    <string name="menu_theme_auto">Авто</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_profile">Профиль</string>
+
+    <!-- Toast messages -->
+    <string name="toast_menu">Открыть меню навигации</string>
+    <string name="toast_search">Открываем поиск фильмов</string>
+    <string name="toast_favorites">Показываем избранное</string>
+    <string name="toast_settings">Открываем настройки</string>
+    <string name="toast_home">Возвращаемся на главную</string>
+    <string name="toast_profile">Открываем профиль</string>
+    <string name="navigation_menu_opened">Navigation menu opened</string>
+    <string name="help">Help</string>
+    <string name="about">Film4 v1.0</string>
+    <string name="already_on_home">Already on home screen</string>
+    <string name="refreshing_favorites">Refreshing favorites</string>
+    <string name="movie_details">Movie details</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="content_card_clicked">Content card clicked</string>
+    <string name="theme_changed">Theme changed</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme">Theme: %s</string>
+    <string name="menu_theme">Тема</string>
+
+    <!-- Названия фильмов -->
+    <string name="movie_1">Интерстеллар</string>
+    <string name="movie_2">Начало</string>
+    <string name="movie_3">Матрица</string>
+    <string name="movie_4">Побег из Шоушенка</string>
+
+    <!-- Описания постеров -->
+    <string name="poster_1">Постер фильма Интерстеллар</string>
+    <string name="poster_2">Постер фильма Начало</string>
+    <string name="poster_3">Постер фильма Матрица</string>
+    <string name="poster_4">Постер фильма Побег из Шоушенка</string>
+
+    <!-- Для новых постеров -->
+    <string name="poster_1_new">Крепкий орешек постер</string>
+    <string name="poster_2_new">Терминатор постер</string>
+    <string name="poster_3_new">Рэмбо постер</string>
+    <string name="poster_4_new">Матрица постер</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

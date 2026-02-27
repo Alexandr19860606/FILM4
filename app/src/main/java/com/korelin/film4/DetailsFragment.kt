@@ -1,0 +1,93 @@
+package com.korelin.film4
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import com.korelin.film4.databinding.FragmentDetailsBinding
+import com.korelin.film4.domain.Film
+
+class DetailsFragment : Fragment() {
+
+    private var _binding: FragmentDetailsBinding? = null
+    private val binding get() = _binding!!
+
+    private var currentFilm: Film? = null
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentDetailsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Настраиваем тулбар
+        (requireActivity() as MainActivity).setSupportActionBar(binding.detailsToolbar)
+        (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        (requireActivity() as MainActivity).supportActionBar?.title = ""
+
+        // Получаем фильм из аргументов
+        currentFilm = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            arguments?.getParcelable("film", Film::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            arguments?.getParcelable("film") as? Film
+        }
+
+        currentFilm?.let { film ->
+            binding.toolbarLayout.title = film.title
+            binding.detailsPoster.setImageResource(film.poster)
+            binding.detailsDescription.text = film.description
+
+            updateFavoriteIcon(film.isInFavorites)
+        }
+
+        binding.detailsFabShare.setOnClickListener {
+            currentFilm?.let { film ->
+                val intent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    putExtra(Intent.EXTRA_TEXT,
+                        "Посмотрите фильм: ${film.title} \n\n ${film.description}")
+                    type = "text/plain"
+                }
+                startActivity(Intent.createChooser(intent, "Поделиться фильмом"))
+            }
+        }
+
+        binding.detailsFabFavorites.setOnClickListener {
+            currentFilm?.let { film ->
+                film.isInFavorites = !film.isInFavorites
+                updateFavoriteIcon(film.isInFavorites)
+
+                val message = if (film.isInFavorites)
+                    "Добавлено в избранное"
+                else
+                    "Удалено из избранного"
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.detailsToolbar.setNavigationOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private fun updateFavoriteIcon(isInFavorites: Boolean) {
+        if (isInFavorites) {
+            binding.detailsFabFavorites.setImageResource(R.drawable.ic_baseline_favorite_24)
+        } else {
+            binding.detailsFabFavorites.setImageResource(R.drawable.ic_baseline_favorite_border_24)
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
