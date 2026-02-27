@@ -2,6 +2,7 @@ package com.korelin.film4.view.adapters
 
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.korelin.film4.data.ApiConstants
 import com.korelin.film4.databinding.FilmItemBinding
 import com.korelin.film4.domain.Film
 
@@ -12,8 +13,9 @@ class FilmViewHolder(private val binding: FilmItemBinding) :
         binding.title.text = film.title
         binding.description.text = film.description
 
+
         Glide.with(itemView.context)
-            .load(film.poster)
+            .load(ApiConstants.IMAGES_URL + "w342" + film.poster)
             .centerCrop()
             .into(binding.poster)
 
