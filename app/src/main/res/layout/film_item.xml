@@ -6,23 +6,23 @@
     <data>
         <variable
             name="film"
-            type="com.korelin.film4.Film" />
+            type="com.korelin.film4.domain.Film" />
         <variable
-            name="clickListener"
-            type="com.korelin.film4.FilmListRecyclerAdapter.OnItemClickListener" />
+            name="adapter"
+            type="com.korelin.film4.view.adapters.FilmListRecyclerAdapter" />
     </data>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="150dp">
 
-        <com.korelin.film4.RatingDonutView
+        <com.korelin.film4.view.customviews.RatingDonutView
             android:id="@+id/rating_donut"
             android:layout_width="50dp"
             android:layout_height="50dp"
             android:layout_gravity="bottom|left"
             android:translationZ="11dp"
-            app:progress="@{film.rating * 10}"
+            app:progress="@{(int)(film.rating * 10)}"
             app:stroke="10"
             tools:progress="77" />
 
@@ -32,7 +32,7 @@
             android:layout_margin="10dp"
             android:elevation="1dp"
             app:cardCornerRadius="10dp"
-            android:onClick="@{() -> clickListener.click(film)}">
+            android:onClick="@{() -> adapter.click(film)}">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/item_container"

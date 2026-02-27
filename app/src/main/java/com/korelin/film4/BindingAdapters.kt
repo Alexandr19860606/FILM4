@@ -1,6 +1,7 @@
 package com.korelin.film4
 
 import androidx.databinding.BindingAdapter
+import com.korelin.film4.view.customviews.RatingDonutView
 
 @BindingAdapter("progress")
 fun setRatingProgress(view: RatingDonutView, rating: Float) {

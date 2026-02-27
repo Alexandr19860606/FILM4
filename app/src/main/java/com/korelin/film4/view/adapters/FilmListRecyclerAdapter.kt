@@ -1,9 +1,10 @@
-package com.korelin.film4
+package com.korelin.film4.view.adapters
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.korelin.film4.databinding.FilmItemBinding
+import com.korelin.film4.domain.Film
 
 class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -14,13 +15,13 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) :
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = FilmItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return FilmViewHolder(binding)  // Передаем binding, а не view
+        return FilmViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
             is FilmViewHolder -> {
-                holder.bind(items[position], clickListener)
+                holder.bind(items[position], this)
             }
         }
     }
@@ -29,6 +30,10 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) :
         items.clear()
         items.addAll(list)
         notifyDataSetChanged()
+    }
+
+    fun click(film: Film) {
+        clickListener.click(film)
     }
 
     interface OnItemClickListener {

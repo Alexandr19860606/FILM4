@@ -1,4 +1,4 @@
-package com.korelin.film4
+package com.korelin.film4.view.fragments
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,8 +7,19 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.korelin.film4.databinding.FragmentHomeScrollBinding
+import com.korelin.film4.domain.Film
+import com.korelin.film4.domain.OnlineService
+import com.korelin.film4.utils.AnimationHelper
+import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
+import com.korelin.film4.view.adapters.ServicesAdapter
+import com.korelin.film4.viewmodel.HomeFragmentViewModel
+import com.korelin.film4.MainActivity
+import com.korelin.film4.R
+
 
 class HomeFragment : Fragment() {
 
@@ -18,32 +29,16 @@ class HomeFragment : Fragment() {
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    private val filmsDataBase = listOf(
-        Film(
-            "Крепкий орешек",
-            R.drawable.die_hard,
-            "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество, чтобы помириться с женой. Но праздник превращается в кошмар, когда небоскреб захватывают террористы.",
-            8.5f
-        ),
-        Film(
-            "Терминатор",
-            R.drawable.terminator,
-            "Киборг-убийца прибывает из будущего в 1984 год, чтобы уничтожить Сару Коннор, будущую мать лидера сопротивления.",
-            7.8f
-        ),
-        Film(
-            "Рэмбо",
-            R.drawable.rambo,
-            "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь, но когда его друга похищает коррумпированный шериф, Рэмбо вынужден применить свои боевые навыки.",
-            6.9f
-        ),
-        Film(
-            "Матрица",
-            R.drawable.matrix,
-            "Программист Томас Андерсон, известный в сети как хакер Нео, узнает правду: мир, в котором он живет - всего лишь виртуальная симуляция.",
-            9.2f
-        )
-    )
+    private var filmsDataBase = listOf<Film>()
+        set(value) {
+            if (field == value) return
+            field = value
+            filmsAdapter.addItems(field)
+        }
+
+    private val viewModel by lazy {
+        ViewModelProvider.NewInstanceFactory().create(HomeFragmentViewModel::class.java)
+    }
 
     private val servicesList = listOf(
         OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
@@ -67,6 +62,11 @@ class HomeFragment : Fragment() {
         setupServicesRecycler()
         setupSearchView()
 
+        // Подписываемся на изменения LiveData
+        viewModel.filmsListLiveData.observe(viewLifecycleOwner, Observer { films ->
+            filmsDataBase = films
+        })
+
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 1)
     }
 
@@ -79,8 +79,6 @@ class HomeFragment : Fragment() {
 
         binding.mainRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.mainRecycler.adapter = filmsAdapter
-
-        filmsAdapter.addItems(filmsDataBase)
     }
 
     private fun setupServicesRecycler() {

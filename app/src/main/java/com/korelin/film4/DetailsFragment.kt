@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.korelin.film4.databinding.FragmentDetailsBinding
+import com.korelin.film4.domain.Film
 
 class DetailsFragment : Fragment() {
 

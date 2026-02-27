@@ -1,4 +1,4 @@
-package com.korelin.film4
+package com.korelin.film4.domain
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

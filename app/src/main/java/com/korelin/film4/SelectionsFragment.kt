@@ -1,12 +1,22 @@
-package com.korelin.film4
+package com.korelin.film4.view.fragments
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.korelin.film4.MainActivity
+import com.korelin.film4.R
 import com.korelin.film4.databinding.FragmentSelectionsBinding
+import com.korelin.film4.domain.Film
+import com.korelin.film4.domain.OnlineService  // ИСПРАВЛЕНО: добавлен domain
+import com.korelin.film4.utils.AnimationHelper
+import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
+import com.korelin.film4.view.adapters.ServicesAdapter
+import com.korelin.film4.viewmodel.SelectionsFragmentViewModel
 
 class SelectionsFragment : Fragment() {
 
@@ -16,13 +26,19 @@ class SelectionsFragment : Fragment() {
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    private val selectionsDataBase = listOf(
-        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн...", 8.5f),
-        Film("Терминатор", R.drawable.terminator, "Киборг-убийца...", 7.8f),
-        Film("Рэмбо", R.drawable.rambo, "Ветеран войны...", 6.9f),
-        Film("Матрица", R.drawable.matrix, "Программист...", 9.2f)
-    )
+    private var selectionsList = listOf<Film>()
+        set(value) {
+            if (field == value) return
+            field = value
+            filmsAdapter.addItems(field)
+            updateEmptyState()
+        }
 
+    private val viewModel by lazy {
+        ViewModelProvider(this).get(SelectionsFragmentViewModel::class.java)
+    }
+
+    // ИСПРАВЛЕНО: используем OnlineService из domain
     private val servicesList = listOf(
         OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
         OnlineService("Okko", R.drawable.ic_okko, "https://okko.tv", "Смотреть на Okko"),
@@ -44,6 +60,11 @@ class SelectionsFragment : Fragment() {
         setupRecyclerView()
         setupServicesRecycler()
 
+        // Подписываемся на изменения LiveData для популярных подборок
+        viewModel.popularSelectionsLiveData.observe(viewLifecycleOwner, Observer { films ->
+            selectionsList = films
+        })
+
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 4)
     }
 
@@ -56,21 +77,22 @@ class SelectionsFragment : Fragment() {
 
         binding.selectionsRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.selectionsRecycler.adapter = filmsAdapter
-
-        if (selectionsDataBase.isEmpty()) {
-            binding.emptyText.visibility = View.VISIBLE
-            binding.selectionsRecycler.visibility = View.GONE
-        } else {
-            binding.emptyText.visibility = View.GONE
-            binding.selectionsRecycler.visibility = View.VISIBLE
-            filmsAdapter.addItems(selectionsDataBase)
-        }
     }
 
     private fun setupServicesRecycler() {
         servicesAdapter = ServicesAdapter(servicesList)
         binding.servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.servicesRecycler.adapter = servicesAdapter
+    }
+
+    private fun updateEmptyState() {
+        if (selectionsList.isEmpty()) {
+            binding.emptyText.visibility = View.VISIBLE
+            binding.selectionsRecycler.visibility = View.GONE
+        } else {
+            binding.emptyText.visibility = View.GONE
+            binding.selectionsRecycler.visibility = View.VISIBLE
+        }
     }
 
     override fun onDestroyView() {

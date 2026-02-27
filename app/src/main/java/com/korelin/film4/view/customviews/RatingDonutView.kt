@@ -1,4 +1,4 @@
-package com.korelin.film4
+package com.korelin.film4.view.customviews
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -6,6 +6,7 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import com.korelin.film4.R
 
 class RatingDonutView @JvmOverloads constructor(
     context: Context,

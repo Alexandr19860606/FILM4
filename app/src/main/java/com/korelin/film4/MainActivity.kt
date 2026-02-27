@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.korelin.film4.databinding.ActivityMainBinding
+import com.korelin.film4.domain.Film
+import com.korelin.film4.view.fragments.*
 
 class MainActivity : AppCompatActivity() {
 

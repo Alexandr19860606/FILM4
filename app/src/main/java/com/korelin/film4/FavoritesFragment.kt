@@ -1,12 +1,22 @@
-package com.korelin.film4
+package com.korelin.film4.view.fragments
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.korelin.film4.MainActivity  // ДОБАВЛЕНО: импорт MainActivity
+import com.korelin.film4.R
 import com.korelin.film4.databinding.FragmentFavoritesBinding
+import com.korelin.film4.domain.Film
+import com.korelin.film4.domain.OnlineService
+import com.korelin.film4.utils.AnimationHelper
+import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
+import com.korelin.film4.view.adapters.ServicesAdapter
+import com.korelin.film4.viewmodel.FavoritesFragmentViewModel
 
 class FavoritesFragment : Fragment() {
 
@@ -16,10 +26,17 @@ class FavoritesFragment : Fragment() {
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    private val favoritesDataBase = listOf(
-        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество...", 8.5f),
-        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон...", 9.2f)
-    )
+    private var favoritesList = listOf<Film>()
+        set(value) {
+            if (field == value) return
+            field = value
+            filmsAdapter.addItems(field)
+            updateEmptyState()
+        }
+
+    private val viewModel by lazy {
+        ViewModelProvider(this).get(FavoritesFragmentViewModel::class.java)
+    }
 
     private val servicesList = listOf(
         OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
@@ -42,6 +59,10 @@ class FavoritesFragment : Fragment() {
         setupRecyclerView()
         setupServicesRecycler()
 
+        viewModel.favoritesListLiveData.observe(viewLifecycleOwner, Observer { films ->
+            favoritesList = films
+        })
+
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 2)
     }
 
@@ -54,21 +75,22 @@ class FavoritesFragment : Fragment() {
 
         binding.favoritesRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.favoritesRecycler.adapter = filmsAdapter
-
-        if (favoritesDataBase.isEmpty()) {
-            binding.emptyText.visibility = View.VISIBLE
-            binding.favoritesRecycler.visibility = View.GONE
-        } else {
-            binding.emptyText.visibility = View.GONE
-            binding.favoritesRecycler.visibility = View.VISIBLE
-            filmsAdapter.addItems(favoritesDataBase)
-        }
     }
 
     private fun setupServicesRecycler() {
         servicesAdapter = ServicesAdapter(servicesList)
         binding.servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.servicesRecycler.adapter = servicesAdapter
+    }
+
+    private fun updateEmptyState() {
+        if (favoritesList.isEmpty()) {
+            binding.emptyText.visibility = View.VISIBLE
+            binding.favoritesRecycler.visibility = View.GONE
+        } else {
+            binding.emptyText.visibility = View.GONE
+            binding.favoritesRecycler.visibility = View.VISIBLE
+        }
     }
 
     override fun onDestroyView() {

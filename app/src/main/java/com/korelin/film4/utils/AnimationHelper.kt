@@ -1,15 +1,14 @@
-package com.korelin.film4
+package com.korelin.film4.utils
 
 import android.app.Activity
 import android.view.View
 import android.view.ViewAnimationUtils
 import android.view.animation.AccelerateDecelerateInterpolator
+import java.util.concurrent.Executors
 import kotlin.math.hypot
 import kotlin.math.roundToInt
-import java.util.concurrent.Executors
 
 object AnimationHelper {
-
     private const val menuItems = 4
 
     fun performFragmentCircularRevealAnimation(rootView: View, activity: Activity, position: Int) {
