@@ -10,6 +10,9 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.korelin.film4.MainActivity
+import com.korelin.film4.R
 import com.korelin.film4.databinding.FragmentHomeScrollBinding
 import com.korelin.film4.domain.Film
 import com.korelin.film4.domain.OnlineService
@@ -17,9 +20,6 @@ import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
 import com.korelin.film4.view.adapters.ServicesAdapter
 import com.korelin.film4.viewmodel.HomeFragmentViewModel
-import com.korelin.film4.MainActivity
-import com.korelin.film4.R
-
 
 class HomeFragment : Fragment() {
 
@@ -29,7 +29,7 @@ class HomeFragment : Fragment() {
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    private var filmsDataBase = listOf<Film>()
+    private var filmsList = listOf<Film>()
         set(value) {
             if (field == value) return
             field = value
@@ -37,7 +37,7 @@ class HomeFragment : Fragment() {
         }
 
     private val viewModel by lazy {
-        ViewModelProvider.NewInstanceFactory().create(HomeFragmentViewModel::class.java)
+        ViewModelProvider(this).get(HomeFragmentViewModel::class.java)
     }
 
     private val servicesList = listOf(
@@ -61,10 +61,19 @@ class HomeFragment : Fragment() {
         setupRecyclerView()
         setupServicesRecycler()
         setupSearchView()
+        setupScrollListener()
 
         // Подписываемся на изменения LiveData
         viewModel.filmsListLiveData.observe(viewLifecycleOwner, Observer { films ->
-            filmsDataBase = films
+            filmsList = films
+        })
+
+        viewModel.isLoadingLiveData.observe(viewLifecycleOwner, Observer { isLoading ->
+            // Можно показать прогресс-бар
+        })
+
+        viewModel.errorLiveData.observe(viewLifecycleOwner, Observer { error ->
+            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
         })
 
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 1)
@@ -99,7 +108,7 @@ class HomeFragment : Fragment() {
 
             override fun onQueryTextChange(newText: String?): Boolean {
                 if (newText.isNullOrEmpty()) {
-                    filmsAdapter.addItems(filmsDataBase)
+                    filmsAdapter.addItems(filmsList)
                     return true
                 }
                 performSearch(newText)
@@ -108,8 +117,26 @@ class HomeFragment : Fragment() {
         })
     }
 
+    private fun setupScrollListener() {
+        binding.mainRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                val totalItemCount = layoutManager.itemCount
+                val lastVisibleItem = layoutManager.findLastVisibleItemPosition()
+
+                viewModel.isLoadingLiveData.value?.let { isLoading ->
+                    if (!isLoading && lastVisibleItem >= totalItemCount - 2) {
+                        viewModel.loadNextPage()
+                    }
+                }
+            }
+        })
+    }
+
     private fun performSearch(query: String) {
-        val result = filmsDataBase.filter { film ->
+        val result = filmsList.filter { film ->
             film.title.contains(query, ignoreCase = true)
         }
         filmsAdapter.addItems(result)

@@ -5,13 +5,58 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
 import com.korelin.film4.domain.Film
+import com.korelin.film4.domain.Interactor
 
 class HomeFragmentViewModel : ViewModel() {
-    val filmsListLiveData: MutableLiveData<List<Film>> = MutableLiveData()
+
+    private val _filmsListLiveData = MutableLiveData<List<Film>>()
+    val filmsListLiveData: LiveData<List<Film>> = _filmsListLiveData
+
+    private val _isLoadingLiveData = MutableLiveData<Boolean>()
+    val isLoadingLiveData: LiveData<Boolean> = _isLoadingLiveData
+
+    private val _errorLiveData = MutableLiveData<String>()
+    val errorLiveData: LiveData<String> = _errorLiveData
+
     private var interactor = App.instance.interactor
+    private var currentPage = 1
+    private var isLoading = false
+    private var allFilms = mutableListOf<Film>()
 
     init {
-        val films = interactor.getFilmsDB()
-        filmsListLiveData.postValue(films)
+        loadFilms()
+    }
+
+    fun loadFilms() {
+        if (isLoading) return
+
+        isLoading = true
+        _isLoadingLiveData.postValue(true)
+
+        interactor.getFilmsFromApi(currentPage, object : Interactor.ApiCallback {
+            override fun onSuccess(films: List<Film>) {
+                allFilms.addAll(films)
+                _filmsListLiveData.postValue(allFilms)
+                isLoading = false
+                _isLoadingLiveData.postValue(false)
+                currentPage++
+            }
+
+            override fun onFailure() {
+                isLoading = false
+                _isLoadingLiveData.postValue(false)
+                _errorLiveData.postValue("Ошибка загрузки данных")
+            }
+        })
+    }
+
+    fun loadNextPage() {
+        loadFilms()
+    }
+
+    fun refresh() {
+        currentPage = 1
+        allFilms.clear()
+        loadFilms()
     }
 }
