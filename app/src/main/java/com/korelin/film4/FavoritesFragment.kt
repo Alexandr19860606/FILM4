@@ -4,27 +4,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import com.korelin.film4.databinding.FragmentFavoritesBinding
 
 class FavoritesFragment : Fragment() {
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var servicesRecycler: RecyclerView
-    private lateinit var emptyTextView: TextView
+    private var _binding: FragmentFavoritesBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    // Временные данные для избранного
     private val favoritesDataBase = listOf(
-        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество, чтобы помириться с женой. Но праздник превращается в кошмар, когда небоскреб захватывают террористы."),
-        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон, известный в сети как хакер Нео, узнает правду: мир, в котором он живет - всего лишь виртуальная симуляция.")
+        Film("Крепкий орешек", R.drawable.die_hard, "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество...", 8.5f),
+        Film("Матрица", R.drawable.matrix, "Программист Томас Андерсон...", 9.2f)
     )
 
-    // Список онлайн-кинотеатров
     private val servicesList = listOf(
         OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
         OnlineService("Okko", R.drawable.ic_okko, "https://okko.tv", "Смотреть на Okko"),
@@ -35,22 +31,18 @@ class FavoritesFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_favorites, container, false)
+    ): View {
+        _binding = FragmentFavoritesBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView = view.findViewById(R.id.favorites_recycler)
-        servicesRecycler = view.findViewById(R.id.services_recycler)
-        emptyTextView = view.findViewById(R.id.empty_text)
-
         setupRecyclerView()
         setupServicesRecycler()
 
-        // Запускаем анимацию (позиция 2 для избранного)
-        AnimationHelper.performFragmentCircularRevealAnimation(view, requireActivity(), 2)
+        AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 2)
     }
 
     private fun setupRecyclerView() {
@@ -60,22 +52,27 @@ class FavoritesFragment : Fragment() {
             }
         })
 
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = filmsAdapter
+        binding.favoritesRecycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.favoritesRecycler.adapter = filmsAdapter
 
         if (favoritesDataBase.isEmpty()) {
-            emptyTextView.visibility = View.VISIBLE
-            recyclerView.visibility = View.GONE
+            binding.emptyText.visibility = View.VISIBLE
+            binding.favoritesRecycler.visibility = View.GONE
         } else {
-            emptyTextView.visibility = View.GONE
-            recyclerView.visibility = View.VISIBLE
+            binding.emptyText.visibility = View.GONE
+            binding.favoritesRecycler.visibility = View.VISIBLE
             filmsAdapter.addItems(favoritesDataBase)
         }
     }
 
     private fun setupServicesRecycler() {
         servicesAdapter = ServicesAdapter(servicesList)
-        servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
-        servicesRecycler.adapter = servicesAdapter
+        binding.servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.servicesRecycler.adapter = servicesAdapter
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

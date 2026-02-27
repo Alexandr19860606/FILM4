@@ -3,6 +3,7 @@ package com.korelin.film4
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.korelin.film4.databinding.FilmItemBinding
 
 class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -12,9 +13,8 @@ class FilmListRecyclerAdapter(private val clickListener: OnItemClickListener) :
     override fun getItemCount() = items.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return FilmViewHolder(
-            LayoutInflater.from(parent.context).inflate(R.layout.film_item, parent, false)
-        )
+        val binding = FilmItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return FilmViewHolder(binding)  // Передаем binding, а не view
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

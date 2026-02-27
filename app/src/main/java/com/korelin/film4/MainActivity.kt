@@ -9,26 +9,18 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.korelin.film4.HomeFragment
-import com.korelin.film4.FavoritesFragment
-import com.korelin.film4.WatchLaterFragment
-import com.korelin.film4.SelectionsFragment
-import com.korelin.film4.DetailsFragment
+import com.korelin.film4.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var bottomNavigation: BottomNavigationView
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
-        bottomNavigation = findViewById(R.id.bottom_navigation)
-
-        val toolbar = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.topAppBar)
-        setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        // Инициализация View Binding
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setupBottomNavigation()
         setupBackPressedDispatcher()
@@ -53,7 +45,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        bottomNavigation.setOnItemSelectedListener { menuItem ->
+        binding.bottomNavigation?.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.home -> {
                     val tag = "home"
@@ -61,24 +53,28 @@ class MainActivity : AppCompatActivity() {
                     changeFragment(fragment ?: HomeFragment(), tag)
                     true
                 }
+
                 R.id.favorites -> {
                     val tag = "favorites"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: FavoritesFragment(), tag)
                     true
                 }
+
                 R.id.watch_later -> {
                     val tag = "watch_later"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: WatchLaterFragment(), tag)
                     true
                 }
+
                 R.id.selections -> {
                     val tag = "selections"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: SelectionsFragment(), tag)
                     true
                 }
+
                 else -> false
             }
         }

@@ -5,43 +5,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
-import com.google.android.material.appbar.CollapsingToolbarLayout
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.korelin.film4.databinding.FragmentDetailsBinding
 
 class DetailsFragment : Fragment() {
 
-    private lateinit var toolbar: Toolbar
-    private lateinit var collapsingToolbar: CollapsingToolbarLayout
-    private lateinit var posterImage: ImageView
-    private lateinit var descriptionText: TextView
-    private lateinit var shareFab: FloatingActionButton
-    private lateinit var favoriteFab: FloatingActionButton
+    private var _binding: FragmentDetailsBinding? = null
+    private val binding get() = _binding!!
 
     private var currentFilm: Film? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_details, container, false)
+    ): View {
+        _binding = FragmentDetailsBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        toolbar = view.findViewById(R.id.details_toolbar)
-        collapsingToolbar = view.findViewById(R.id.toolbar_layout)
-        posterImage = view.findViewById(R.id.details_poster)
-        descriptionText = view.findViewById(R.id.details_description)
-        shareFab = view.findViewById(R.id.details_fab_share)
-        favoriteFab = view.findViewById(R.id.details_fab_favorites)
-
         // Настраиваем тулбар
-        (requireActivity() as MainActivity).setSupportActionBar(toolbar)
+        (requireActivity() as MainActivity).setSupportActionBar(binding.detailsToolbar)
         (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
         (requireActivity() as MainActivity).supportActionBar?.title = ""
 
@@ -54,34 +40,30 @@ class DetailsFragment : Fragment() {
         }
 
         currentFilm?.let { film ->
-            collapsingToolbar.title = film.title
-            posterImage.setImageResource(film.poster)
-            descriptionText.text = film.description
+            binding.toolbarLayout.title = film.title
+            binding.detailsPoster.setImageResource(film.poster)
+            binding.detailsDescription.text = film.description
 
-            // Устанавливаем правильную иконку для избранного
             updateFavoriteIcon(film.isInFavorites)
         }
 
-        // Обработка кнопки "Поделиться"
-        shareFab.setOnClickListener {
+        binding.detailsFabShare.setOnClickListener {
             currentFilm?.let { film ->
                 val intent = Intent().apply {
                     action = Intent.ACTION_SEND
                     putExtra(Intent.EXTRA_TEXT,
-                        "Check out this film: ${film.title} \n\n ${film.description}")
+                        "Посмотрите фильм: ${film.title} \n\n ${film.description}")
                     type = "text/plain"
                 }
-                startActivity(Intent.createChooser(intent, "Share To:"))
+                startActivity(Intent.createChooser(intent, "Поделиться фильмом"))
             }
         }
 
-        // Обработка кнопки "Избранное"
-        favoriteFab.setOnClickListener {
+        binding.detailsFabFavorites.setOnClickListener {
             currentFilm?.let { film ->
                 film.isInFavorites = !film.isInFavorites
                 updateFavoriteIcon(film.isInFavorites)
 
-                // Показываем уведомление
                 val message = if (film.isInFavorites)
                     "Добавлено в избранное"
                 else
@@ -90,17 +72,21 @@ class DetailsFragment : Fragment() {
             }
         }
 
-        // Обработка навигации
-        toolbar.setNavigationOnClickListener {
+        binding.detailsToolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
     }
 
     private fun updateFavoriteIcon(isInFavorites: Boolean) {
         if (isInFavorites) {
-            favoriteFab.setImageResource(R.drawable.ic_baseline_favorite_24)
+            binding.detailsFabFavorites.setImageResource(R.drawable.ic_baseline_favorite_24)
         } else {
-            favoriteFab.setImageResource(R.drawable.ic_baseline_favorite_border_24)
+            binding.detailsFabFavorites.setImageResource(R.drawable.ic_baseline_favorite_border_24)
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

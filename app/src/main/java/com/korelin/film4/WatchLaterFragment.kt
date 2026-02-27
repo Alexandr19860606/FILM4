@@ -4,26 +4,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import com.korelin.film4.databinding.FragmentWatchLaterBinding
 
 class WatchLaterFragment : Fragment() {
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var servicesRecycler: RecyclerView
-    private lateinit var emptyTextView: TextView
+    private var _binding: FragmentWatchLaterBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
     private lateinit var servicesAdapter: ServicesAdapter
 
-    // Временные данные для "Посмотреть позже"
     private val watchLaterDataBase = listOf(
-        Film("Терминатор", R.drawable.terminator, "Киборг-убийца прибывает из будущего в 1984 год, чтобы уничтожить Сару Коннор, будущую мать лидера сопротивления."),
-        Film("Рэмбо", R.drawable.rambo, "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь, но когда его друга похищает коррумпированный шериф, Рэмбо вынужден применить свои боевые навыки.")
+        Film("Терминатор", R.drawable.terminator, "Киборг-убийца прибывает из будущего...", 7.8f),
+        Film("Рэмбо", R.drawable.rambo, "Ветеран войны во Вьетнаме...", 6.9f)
     )
 
-    // Список онлайн-кинотеатров
     private val servicesList = listOf(
         OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
         OnlineService("Okko", R.drawable.ic_okko, "https://okko.tv", "Смотреть на Okko"),
@@ -34,22 +31,18 @@ class WatchLaterFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_watch_later, container, false)
+    ): View {
+        _binding = FragmentWatchLaterBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView = view.findViewById(R.id.watch_later_recycler)
-        servicesRecycler = view.findViewById(R.id.services_recycler)
-        emptyTextView = view.findViewById(R.id.empty_text)
-
         setupRecyclerView()
         setupServicesRecycler()
 
-        // Запускаем анимацию (позиция 3 для "Посмотреть позже")
-        AnimationHelper.performFragmentCircularRevealAnimation(view, requireActivity(), 3)
+        AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 3)
     }
 
     private fun setupRecyclerView() {
@@ -59,22 +52,27 @@ class WatchLaterFragment : Fragment() {
             }
         })
 
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = filmsAdapter
+        binding.watchLaterRecycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.watchLaterRecycler.adapter = filmsAdapter
 
         if (watchLaterDataBase.isEmpty()) {
-            emptyTextView.visibility = View.VISIBLE
-            recyclerView.visibility = View.GONE
+            binding.emptyText.visibility = View.VISIBLE
+            binding.watchLaterRecycler.visibility = View.GONE
         } else {
-            emptyTextView.visibility = View.GONE
-            recyclerView.visibility = View.VISIBLE
+            binding.emptyText.visibility = View.GONE
+            binding.watchLaterRecycler.visibility = View.VISIBLE
             filmsAdapter.addItems(watchLaterDataBase)
         }
     }
 
     private fun setupServicesRecycler() {
         servicesAdapter = ServicesAdapter(servicesList)
-        servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
-        servicesRecycler.adapter = servicesAdapter
+        binding.servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
+        binding.servicesRecycler.adapter = servicesAdapter
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
