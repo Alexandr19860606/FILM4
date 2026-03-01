@@ -5,14 +5,26 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
 import com.korelin.film4.domain.Film
-import com.korelin.film4.MainActivity
+import com.korelin.film4.domain.Interactor
+import javax.inject.Inject
 
 class DetailsFragmentViewModel : ViewModel() {
+
+    @Inject
+    lateinit var interactor: Interactor
 
     private val _currentFilmLiveData = MutableLiveData<Film>()
     val currentFilmLiveData: LiveData<Film> = _currentFilmLiveData
 
-    private var interactor = App.instance.interactor
+    private val _isLoadingLiveData = MutableLiveData<Boolean>()
+    val isLoadingLiveData: LiveData<Boolean> = _isLoadingLiveData
+
+    private val _errorLiveData = MutableLiveData<String>()
+    val errorLiveData: LiveData<String> = _errorLiveData
+
+    init {
+        App.instance.dagger.injectDetailsViewModel(this)
+    }
 
     fun loadFilm(film: Film) {
         _currentFilmLiveData.postValue(film)

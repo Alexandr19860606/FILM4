@@ -6,8 +6,12 @@ import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
 import com.korelin.film4.domain.Film
 import com.korelin.film4.domain.Interactor
+import javax.inject.Inject
 
 class HomeFragmentViewModel : ViewModel() {
+
+    @Inject
+    lateinit var interactor: Interactor
 
     private val _filmsListLiveData = MutableLiveData<List<Film>>()
     val filmsListLiveData: LiveData<List<Film>> = _filmsListLiveData
@@ -18,12 +22,12 @@ class HomeFragmentViewModel : ViewModel() {
     private val _errorLiveData = MutableLiveData<String>()
     val errorLiveData: LiveData<String> = _errorLiveData
 
-    private var interactor = App.instance.interactor
     private var currentPage = 1
     private var isLoading = false
     private var allFilms = mutableListOf<Film>()
 
     init {
+        App.instance.dagger.injectHomeViewModel(this)
         loadFilms()
     }
 

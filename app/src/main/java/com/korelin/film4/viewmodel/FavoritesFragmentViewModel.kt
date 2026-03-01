@@ -6,8 +6,12 @@ import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
 import com.korelin.film4.domain.Film
 import com.korelin.film4.domain.Interactor
+import javax.inject.Inject
 
 class FavoritesFragmentViewModel : ViewModel() {
+
+    @Inject
+    lateinit var interactor: Interactor
 
     private val _favoritesListLiveData = MutableLiveData<List<Film>>()
     val favoritesListLiveData: LiveData<List<Film>> = _favoritesListLiveData
@@ -18,10 +22,10 @@ class FavoritesFragmentViewModel : ViewModel() {
     private val _errorLiveData = MutableLiveData<String>()
     val errorLiveData: LiveData<String> = _errorLiveData
 
-    private var interactor = App.instance.interactor
     private val favoritesList = mutableListOf<Film>()
 
     init {
+        App.instance.dagger.injectFavoritesViewModel(this)
         loadFavorites()
     }
 
@@ -53,9 +57,5 @@ class FavoritesFragmentViewModel : ViewModel() {
         } else {
             addToFavorites(film)
         }
-    }
-
-    fun isFavorite(film: Film): Boolean {
-        return favoritesList.contains(film)
     }
 }
