@@ -21,5 +21,6 @@ interface AppComponent {
     fun injectFavoritesViewModel(favoritesFragmentViewModel: FavoritesFragmentViewModel)
     fun injectWatchLaterViewModel(watchLaterFragmentViewModel: WatchLaterFragmentViewModel)
     fun injectSelectionsViewModel(selectionsFragmentViewModel: SelectionsFragmentViewModel)
-    fun injectDetailsViewModel(detailsFragmentViewModel: DetailsFragmentViewModel)  // Добавьте эту строку
+    fun injectDetailsViewModel(detailsFragmentViewModel: DetailsFragmentViewModel)
+    fun injectSettingsViewModel(settingsFragmentViewModel: SettingsFragmentViewModel)  // Новый метод
 }

@@ -1,0 +1,40 @@
+package com.korelin.film4.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+
+class PreferenceProvider(context: Context) {
+
+    private val appContext = context.applicationContext
+
+    private val preference: SharedPreferences = appContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    init {
+        // Логика для первого запуска приложения, чтобы положить наши настройки
+        if (!preference.getBoolean(KEY_FIRST_LAUNCH, false)) {
+            preference.edit {
+                putString(KEY_DEFAULT_CATEGORY, DEFAULT_CATEGORY)
+                putBoolean(KEY_FIRST_LAUNCH, true)
+            }
+        }
+    }
+
+    // Category prefs
+    // Сохраняем категорию
+    fun saveDefaultCategory(category: String) {
+        preference.edit { putString(KEY_DEFAULT_CATEGORY, category) }
+    }
+
+    // Забираем категорию
+    fun getDefaultCategory(): String {
+        return preference.getString(KEY_DEFAULT_CATEGORY, DEFAULT_CATEGORY) ?: DEFAULT_CATEGORY
+    }
+
+    // Ключи для наших настроек, по ним мы их будем получать
+    companion object {
+        private const val KEY_FIRST_LAUNCH = "first_launch"
+        private const val KEY_DEFAULT_CATEGORY = "default_category"
+        private const val DEFAULT_CATEGORY = "popular"
+    }
+}

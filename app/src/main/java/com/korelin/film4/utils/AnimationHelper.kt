@@ -9,7 +9,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 object AnimationHelper {
-    private const val menuItems = 4
+    private const val menuItems = 5  // Изменили с 4 на 5
 
     fun performFragmentCircularRevealAnimation(rootView: View, activity: Activity, position: Int) {
         Executors.newSingleThreadExecutor().execute {

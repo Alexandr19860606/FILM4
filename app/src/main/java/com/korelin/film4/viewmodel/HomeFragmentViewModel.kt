@@ -28,7 +28,6 @@ class HomeFragmentViewModel : ViewModel() {
 
     init {
         App.instance.dagger.injectHomeViewModel(this)
-        loadFilms()
     }
 
     fun loadFilms() {
@@ -39,6 +38,7 @@ class HomeFragmentViewModel : ViewModel() {
 
         interactor.getFilmsFromApi(currentPage, object : Interactor.ApiCallback {
             override fun onSuccess(films: List<Film>) {
+                allFilms.clear()
                 allFilms.addAll(films)
                 _filmsListLiveData.postValue(allFilms)
                 isLoading = false
@@ -54,13 +54,15 @@ class HomeFragmentViewModel : ViewModel() {
         })
     }
 
-    fun loadNextPage() {
-        loadFilms()
-    }
-
     fun refresh() {
         currentPage = 1
         allFilms.clear()
         loadFilms()
+    }
+
+    fun loadNextPage() {
+        if (!isLoading && currentPage <= 5) { // Ограничим 5 страницами для примера
+            loadFilms()
+        }
     }
 }

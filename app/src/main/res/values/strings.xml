@@ -55,6 +55,13 @@
     <string name="poster_3">Постер фильма Матрица</string>
     <string name="poster_4">Постер фильма Побег из Шоушенка</string>
 
+    <string name="menu_settings_title_text">Настройки</string>
+    <string name="radio_button_popular">Популярные</string>
+    <string name="radio_button_top_rated">Топ</string>
+    <string name="radio_button_upcoming">Скоро</string>
+    <string name="radio_button_playing">В кинотеатрах</string>
+    <string name="radio_group_header">Подборка на главном экране:</string>
+
     <!-- Для новых постеров -->
     <string name="poster_1_new">Крепкий орешек постер</string>
     <string name="poster_2_new">Терминатор постер</string>

@@ -20,7 +20,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Инициализация View Binding
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -47,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
-        binding.bottomNavigation?.setOnItemSelectedListener { menuItem ->
+        binding.bottomNavigation?.setOnItemSelectedListener { menuItem ->  // Добавлен безопасный вызов ?.
             when (menuItem.itemId) {
                 R.id.home -> {
                     val tag = "home"
@@ -55,28 +54,30 @@ class MainActivity : AppCompatActivity() {
                     changeFragment(fragment ?: HomeFragment(), tag)
                     true
                 }
-
                 R.id.favorites -> {
                     val tag = "favorites"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: FavoritesFragment(), tag)
                     true
                 }
-
                 R.id.watch_later -> {
                     val tag = "watch_later"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: WatchLaterFragment(), tag)
                     true
                 }
-
                 R.id.selections -> {
                     val tag = "selections"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: SelectionsFragment(), tag)
                     true
                 }
-
+                R.id.settings -> {
+                    val tag = "settings"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: SettingsFragment(), tag)
+                    true
+                }
                 else -> false
             }
         }

@@ -1,15 +1,30 @@
 package com.korelin.film4.di.modules
 
+import android.content.Context
+import com.korelin.film4.data.MainRepository
+import com.korelin.film4.data.PreferenceProvider
+import com.korelin.film4.data.TmdbApi
 import com.korelin.film4.domain.Interactor
 import com.korelin.film4.domain.InteractorImpl
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import javax.inject.Singleton
 
 @Module
-abstract class DomainModule {
+class DomainModule(private val context: Context) {
 
-    @Binds
+    @Provides
+    fun provideContext(): Context = context
+
     @Singleton
-    abstract fun bindInteractor(interactorImpl: InteractorImpl): Interactor
+    @Provides
+    fun providePreferences(context: Context): PreferenceProvider = PreferenceProvider(context)
+
+    @Singleton
+    @Provides
+    fun provideInteractor(
+        repository: MainRepository,
+        tmdbApi: TmdbApi,
+        preferenceProvider: PreferenceProvider
+    ): Interactor = InteractorImpl(repository, tmdbApi, preferenceProvider)
 }

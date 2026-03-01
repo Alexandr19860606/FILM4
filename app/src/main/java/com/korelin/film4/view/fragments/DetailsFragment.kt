@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import com.korelin.film4.MainActivity
+import com.korelin.film4.MainActivity  // ВАЖНО: этот импорт
 import com.korelin.film4.R
 import com.korelin.film4.data.ApiConstants
 import com.korelin.film4.databinding.FragmentDetailsBinding
@@ -32,10 +32,12 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Настраиваем тулбар через MainActivity
         (requireActivity() as MainActivity).setSupportActionBar(binding.detailsToolbar)
         (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
         (requireActivity() as MainActivity).supportActionBar?.title = ""
 
+        // Получаем фильм из аргументов
         currentFilm = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             arguments?.getParcelable("film", Film::class.java)
         } else {
@@ -56,6 +58,7 @@ class DetailsFragment : Fragment() {
             updateFavoriteIcon(film.isInFavorites)
         }
 
+        // Обработка кнопки "Поделиться"
         binding.detailsFabShare.setOnClickListener {
             currentFilm?.let { film ->
                 val intent = Intent().apply {
@@ -68,6 +71,7 @@ class DetailsFragment : Fragment() {
             }
         }
 
+        // Обработка кнопки "Избранное"
         binding.detailsFabFavorites.setOnClickListener {
             currentFilm?.let { film ->
                 film.isInFavorites = !film.isInFavorites
@@ -81,6 +85,7 @@ class DetailsFragment : Fragment() {
             }
         }
 
+        // Обработка кнопки "Назад" в тулбаре
         binding.detailsToolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
