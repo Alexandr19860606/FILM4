@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+# API Keys
+app/src/main/java/com/korelin/film4/data/ApiKey.kt

@@ -1,11 +1,16 @@
-package com.korelin.film4
+package com.korelin.film4.view.fragments
 
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.bumptech.glide.Glide
+import com.korelin.film4.MainActivity  // ВАЖНО: этот импорт
+import com.korelin.film4.R
+import com.korelin.film4.data.ApiConstants
 import com.korelin.film4.databinding.FragmentDetailsBinding
 import com.korelin.film4.domain.Film
 
@@ -27,7 +32,7 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Настраиваем тулбар
+        // Настраиваем тулбар через MainActivity
         (requireActivity() as MainActivity).setSupportActionBar(binding.detailsToolbar)
         (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
         (requireActivity() as MainActivity).supportActionBar?.title = ""
@@ -42,24 +47,31 @@ class DetailsFragment : Fragment() {
 
         currentFilm?.let { film ->
             binding.toolbarLayout.title = film.title
-            binding.detailsPoster.setImageResource(film.poster)
             binding.detailsDescription.text = film.description
+
+            // Загружаем изображение по URL
+            Glide.with(this)
+                .load(ApiConstants.IMAGES_URL + "w780" + film.poster)
+                .centerCrop()
+                .into(binding.detailsPoster)
 
             updateFavoriteIcon(film.isInFavorites)
         }
 
+        // Обработка кнопки "Поделиться"
         binding.detailsFabShare.setOnClickListener {
             currentFilm?.let { film ->
                 val intent = Intent().apply {
                     action = Intent.ACTION_SEND
                     putExtra(Intent.EXTRA_TEXT,
-                        "Посмотрите фильм: ${film.title} \n\n ${film.description}")
+                        "Посмотрите фильм: ${film.title}\n\nРейтинг: ${film.rating}\n\n${film.description}")
                     type = "text/plain"
                 }
                 startActivity(Intent.createChooser(intent, "Поделиться фильмом"))
             }
         }
 
+        // Обработка кнопки "Избранное"
         binding.detailsFabFavorites.setOnClickListener {
             currentFilm?.let { film ->
                 film.isInFavorites = !film.isInFavorites
@@ -69,10 +81,11 @@ class DetailsFragment : Fragment() {
                     "Добавлено в избранное"
                 else
                     "Удалено из избранного"
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
             }
         }
 
+        // Обработка кнопки "Назад" в тулбаре
         binding.detailsToolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
