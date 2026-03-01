@@ -1,7 +1,13 @@
 package com.korelin.film4.domain
 
-import com.korelin.film4.data.MainRepository
+import com.korelin.film4.data.TmdbApi
 
-class Interactor(val repo: MainRepository) {
-    fun getFilmsDB(): List<Film> = repo.filmsDataBase
+interface Interactor {
+    fun getFilmsFromApi(page: Int, callback: ApiCallback)
+    fun getNowPlayingFilmsFromApi(page: Int, callback: ApiCallback)
+
+    interface ApiCallback {
+        fun onSuccess(films: List<Film>)
+        fun onFailure()
+    }
 }
