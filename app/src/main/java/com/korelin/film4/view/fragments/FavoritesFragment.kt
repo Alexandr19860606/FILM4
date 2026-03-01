@@ -11,7 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.korelin.film4.MainActivity
 import com.korelin.film4.databinding.FragmentFavoritesBinding
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
 import com.korelin.film4.viewmodel.FavoritesFragmentViewModel

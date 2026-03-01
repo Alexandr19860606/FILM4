@@ -3,9 +3,11 @@ package com.korelin.film4.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.korelin.film4.App
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class SelectionsFragmentViewModel : ViewModel() {
@@ -28,8 +30,6 @@ class SelectionsFragmentViewModel : ViewModel() {
     private val _errorLiveData = MutableLiveData<String>()
     val errorLiveData: LiveData<String> = _errorLiveData
 
-    private var allFilms = mutableListOf<Film>()
-
     init {
         App.instance.dagger.injectSelectionsViewModel(this)
         loadSelections()
@@ -38,55 +38,49 @@ class SelectionsFragmentViewModel : ViewModel() {
     fun loadSelections() {
         _isLoadingLiveData.postValue(true)
 
-        // В реальном приложении здесь должны быть разные запросы к API
-        // Например:
-        // interactor.getPopularFilms(...)
-        // interactor.getNewFilms(...)
-        // interactor.getRecommendedFilms(...)
-
-        // Пока используем заглушку с тестовыми данными
+        // Тестовые данные с правильными String URL для poster
         val testFilms = listOf(
             Film(
-                "Крепкий орешек",
-                "/die_hard.jpg",
-                "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество, чтобы помириться с женой. Но праздник превращается в кошмар, когда небоскреб захватывают террористы.",
-                8.5
+                title = "Крепкий орешек",
+                poster = "/die_hard.jpg",  // Строка, а не ресурс
+                description = "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество...",
+                rating = 8.5,
+                isInFavorites = false
             ),
             Film(
-                "Терминатор",
-                "/terminator.jpg",
-                "Киборг-убийца прибывает из будущего в 1984 год, чтобы уничтожить Сару Коннор, будущую мать лидера сопротивления.",
-                7.8
+                title = "Терминатор",
+                poster = "/terminator.jpg",
+                description = "Киборг-убийца прибывает из будущего в 1984 год...",
+                rating = 7.8,
+                isInFavorites = false
             ),
             Film(
-                "Рэмбо",
-                "/rambo.jpg",
-                "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь, но когда его друга похищает коррумпированный шериф, Рэмбо вынужден применить свои боевые навыки.",
-                6.9
+                title = "Рэмбо",
+                poster = "/rambo.jpg",
+                description = "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь...",
+                rating = 6.9,
+                isInFavorites = false
             ),
             Film(
-                "Матрица",
-                "/matrix.jpg",
-                "Программист Томас Андерсон, известный в сети как хакер Нео, узнает правду: мир, в котором он живет - всего лишь виртуальная симуляция.",
-                9.2
+                title = "Матрица",
+                poster = "/matrix.jpg",
+                description = "Программист Томас Андерсон узнает правду...",
+                rating = 9.2,
+                isInFavorites = false
             )
         )
 
-        allFilms.clear()
-        allFilms.addAll(testFilms)
-
         try {
             // Популярные подборки (фильмы с рейтингом выше 8)
-            val popular = allFilms.filter { it.rating >= 8.0 }
+            val popular = testFilms.filter { it.rating >= 8.0 }
             _popularSelectionsLiveData.postValue(popular)
 
-            // Новинки (здесь можно добавить логику для новинок)
-            // Пока просто берем половину списка
-            val new = allFilms.take(allFilms.size / 2)
+            // Новинки (берем половину списка)
+            val new = testFilms.take(testFilms.size / 2)
             _newSelectionsLiveData.postValue(new)
 
             // Рекомендации (фильмы с рейтингом от 6 до 8)
-            val recommended = allFilms.filter { it.rating in 6.0..8.0 }
+            val recommended = testFilms.filter { it.rating in 6.0..8.0 }
             _recommendedSelectionsLiveData.postValue(recommended)
 
             _isLoadingLiveData.postValue(false)
@@ -104,53 +98,59 @@ class SelectionsFragmentViewModel : ViewModel() {
     fun loadPopularFromApi() {
         _isLoadingLiveData.postValue(true)
 
-        interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-            override fun onSuccess(films: List<Film>) {
-                val popular = films.filter { it.rating >= 8.0 }
-                _popularSelectionsLiveData.postValue(popular)
-                _isLoadingLiveData.postValue(false)
-            }
+        viewModelScope.launch {
+            interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
+                override fun onSuccess(films: List<Film>) {
+                    val popular = films.filter { it.rating >= 8.0 }
+                    _popularSelectionsLiveData.postValue(popular)
+                    _isLoadingLiveData.postValue(false)
+                }
 
-            override fun onFailure() {
-                _isLoadingLiveData.postValue(false)
-                _errorLiveData.postValue("Ошибка загрузки популярных фильмов")
-            }
-        })
+                override fun onFailure() {
+                    _isLoadingLiveData.postValue(false)
+                    _errorLiveData.postValue("Ошибка загрузки популярных фильмов")
+                }
+            })
+        }
     }
 
     // Метод для загрузки новинок из API
     fun loadNewFromApi() {
         _isLoadingLiveData.postValue(true)
 
-        interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-            override fun onSuccess(films: List<Film>) {
-                val new = films.take(10) // Первые 10 фильмов как "новинки"
-                _newSelectionsLiveData.postValue(new)
-                _isLoadingLiveData.postValue(false)
-            }
+        viewModelScope.launch {
+            interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
+                override fun onSuccess(films: List<Film>) {
+                    val new = films.take(10) // Первые 10 фильмов как "новинки"
+                    _newSelectionsLiveData.postValue(new)
+                    _isLoadingLiveData.postValue(false)
+                }
 
-            override fun onFailure() {
-                _isLoadingLiveData.postValue(false)
-                _errorLiveData.postValue("Ошибка загрузки новинок")
-            }
-        })
+                override fun onFailure() {
+                    _isLoadingLiveData.postValue(false)
+                    _errorLiveData.postValue("Ошибка загрузки новинок")
+                }
+            })
+        }
     }
 
     // Метод для загрузки рекомендаций из API
     fun loadRecommendedFromApi() {
         _isLoadingLiveData.postValue(true)
 
-        interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-            override fun onSuccess(films: List<Film>) {
-                val recommended = films.filter { it.rating in 6.0..8.0 }
-                _recommendedSelectionsLiveData.postValue(recommended)
-                _isLoadingLiveData.postValue(false)
-            }
+        viewModelScope.launch {
+            interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
+                override fun onSuccess(films: List<Film>) {
+                    val recommended = films.filter { it.rating in 6.0..8.0 }
+                    _recommendedSelectionsLiveData.postValue(recommended)
+                    _isLoadingLiveData.postValue(false)
+                }
 
-            override fun onFailure() {
-                _isLoadingLiveData.postValue(false)
-                _errorLiveData.postValue("Ошибка загрузки рекомендаций")
-            }
-        })
+                override fun onFailure() {
+                    _isLoadingLiveData.postValue(false)
+                    _errorLiveData.postValue("Ошибка загрузки рекомендаций")
+                }
+            })
+        }
     }
 }

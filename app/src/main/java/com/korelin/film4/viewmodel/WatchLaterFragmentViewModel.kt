@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
 import javax.inject.Inject
 

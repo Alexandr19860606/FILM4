@@ -3,9 +3,11 @@ package com.korelin.film4.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.korelin.film4.App
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class HomeFragmentViewModel : ViewModel() {
@@ -36,31 +38,36 @@ class HomeFragmentViewModel : ViewModel() {
         isLoading = true
         _isLoadingLiveData.postValue(true)
 
-        interactor.getFilmsFromApi(currentPage, object : Interactor.ApiCallback {
-            override fun onSuccess(films: List<Film>) {
-                allFilms.clear()
-                allFilms.addAll(films)
-                _filmsListLiveData.postValue(allFilms)
-                isLoading = false
-                _isLoadingLiveData.postValue(false)
-                currentPage++
-            }
-
-            override fun onFailure() {
-                // Загружаем из кэша при ошибке
-                val cachedFilms = interactor.getFilmsFromDB()
-                if (cachedFilms.isNotEmpty()) {
+        viewModelScope.launch {
+            // Вызов suspend функции внутри корутины
+            interactor.getFilmsFromApi(currentPage, object : Interactor.ApiCallback {
+                override fun onSuccess(films: List<Film>) {
                     allFilms.clear()
-                    allFilms.addAll(cachedFilms)
+                    allFilms.addAll(films)
                     _filmsListLiveData.postValue(allFilms)
-                    _errorLiveData.postValue("Используются кэшированные данные")
-                } else {
-                    _errorLiveData.postValue("Ошибка загрузки данных и кэш пуст")
+                    isLoading = false
+                    _isLoadingLiveData.postValue(false)
+                    currentPage++
                 }
-                isLoading = false
-                _isLoadingLiveData.postValue(false)
-            }
-        })
+
+                override fun onFailure() {
+                    viewModelScope.launch {
+                        // Вызов suspend функции внутри корутины
+                        val cachedFilms = interactor.getFilmsFromDB()
+                        if (cachedFilms.isNotEmpty()) {
+                            allFilms.clear()
+                            allFilms.addAll(cachedFilms)
+                            _filmsListLiveData.postValue(allFilms)
+                            _errorLiveData.postValue("Используются кэшированные данные")
+                        } else {
+                            _errorLiveData.postValue("Ошибка загрузки данных и кэш пуст")
+                        }
+                        isLoading = false
+                        _isLoadingLiveData.postValue(false)
+                    }
+                }
+            })
+        }
     }
 
     fun refresh() {
@@ -76,7 +83,10 @@ class HomeFragmentViewModel : ViewModel() {
     }
 
     fun clearCache() {
-        interactor.clearCache()
-        refresh()
+        viewModelScope.launch {
+            // Вызов suspend функции внутри корутины
+            interactor.clearCache()
+            refresh()
+        }
     }
 }

@@ -1,7 +1,7 @@
 package com.korelin.film4.utils
 
 import com.korelin.film4.data.TmdbFilm
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 
 object Converter {
     fun convertApiListToDtoList(list: List<TmdbFilm>?): List<Film> {

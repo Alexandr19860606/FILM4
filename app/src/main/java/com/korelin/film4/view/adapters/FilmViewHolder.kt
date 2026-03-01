@@ -4,7 +4,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.korelin.film4.data.ApiConstants
 import com.korelin.film4.databinding.FilmItemBinding
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
 
 class FilmViewHolder(private val binding: FilmItemBinding) :
     RecyclerView.ViewHolder(binding.root) {

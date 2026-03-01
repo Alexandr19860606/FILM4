@@ -11,15 +11,18 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.korelin.film4.MainActivity
 import com.korelin.film4.databinding.FragmentHomeScrollBinding
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film  // ИСПРАВЛЕННЫЙ ИМПОРТ
 import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
 import com.korelin.film4.viewmodel.HomeFragmentViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 class HomeFragment : Fragment() {
 
@@ -87,7 +90,6 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         // Используем requireContext() напрямую для получения SharedPreferences
-        // PreferenceManager устарел, используем новый способ
         requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener)
     }
