@@ -47,9 +47,18 @@ class HomeFragmentViewModel : ViewModel() {
             }
 
             override fun onFailure() {
+                // Загружаем из кэша при ошибке
+                val cachedFilms = interactor.getFilmsFromDB()
+                if (cachedFilms.isNotEmpty()) {
+                    allFilms.clear()
+                    allFilms.addAll(cachedFilms)
+                    _filmsListLiveData.postValue(allFilms)
+                    _errorLiveData.postValue("Используются кэшированные данные")
+                } else {
+                    _errorLiveData.postValue("Ошибка загрузки данных и кэш пуст")
+                }
                 isLoading = false
                 _isLoadingLiveData.postValue(false)
-                _errorLiveData.postValue("Ошибка загрузки данных")
             }
         })
     }
@@ -61,8 +70,13 @@ class HomeFragmentViewModel : ViewModel() {
     }
 
     fun loadNextPage() {
-        if (!isLoading && currentPage <= 5) { // Ограничим 5 страницами для примера
+        if (!isLoading && currentPage <= 5) {
             loadFilms()
         }
+    }
+
+    fun clearCache() {
+        interactor.clearCache()
+        refresh()
     }
 }

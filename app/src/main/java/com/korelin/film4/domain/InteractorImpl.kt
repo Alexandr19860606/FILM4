@@ -19,6 +19,10 @@ class InteractorImpl @Inject constructor(
             override fun onResponse(call: Call<TmdbResultsDto>, response: Response<TmdbResultsDto>) {
                 if (response.isSuccessful) {
                     val films = Converter.convertApiListToDtoList(response.body()?.tmdbFilms)
+                    // Кладем фильмы в БД
+                    films.forEach { film ->
+                        repo.putToDb(film)
+                    }
                     callback.onSuccess(films)
                 } else {
                     callback.onFailure()
@@ -26,7 +30,13 @@ class InteractorImpl @Inject constructor(
             }
 
             override fun onFailure(call: Call<TmdbResultsDto>, t: Throwable) {
-                callback.onFailure()
+                // В случае ошибки сети - загружаем из БД
+                val cachedFilms = getFilmsFromDB()
+                if (cachedFilms.isNotEmpty()) {
+                    callback.onSuccess(cachedFilms)
+                } else {
+                    callback.onFailure()
+                }
             }
         })
     }
@@ -36,6 +46,10 @@ class InteractorImpl @Inject constructor(
             override fun onResponse(call: Call<TmdbResultsDto>, response: Response<TmdbResultsDto>) {
                 if (response.isSuccessful) {
                     val films = Converter.convertApiListToDtoList(response.body()?.tmdbFilms)
+                    // Кладем фильмы в БД
+                    films.forEach { film ->
+                        repo.putToDb(film)
+                    }
                     callback.onSuccess(films)
                 } else {
                     callback.onFailure()
@@ -43,10 +57,30 @@ class InteractorImpl @Inject constructor(
             }
 
             override fun onFailure(call: Call<TmdbResultsDto>, t: Throwable) {
-                callback.onFailure()
+                // В случае ошибки сети - загружаем из БД
+                val cachedFilms = getFilmsFromDB()
+                if (cachedFilms.isNotEmpty()) {
+                    callback.onSuccess(cachedFilms)
+                } else {
+                    callback.onFailure()
+                }
             }
         })
     }
+
+    override fun getFilmsFromDB(): List<Film> = repo.getAllFromDB()
+
+    override fun getFilmByTitle(title: String): Film? = repo.getFilmByTitle(title)
+
+    override fun clearCache() {
+        repo.clearAllFromDB()
+    }
+
+    override fun deleteFilm(title: String): Int = repo.deleteFilm(title)
+
+    override fun updateFilm(film: Film): Int = repo.updateFilm(film)
+
+    override fun getFilmsByRating(minRating: Double): List<Film> = repo.getFilmsByRating(minRating)
 
     override fun saveDefaultCategoryToPreferences(category: String) {
         preferences.saveDefaultCategory(category)

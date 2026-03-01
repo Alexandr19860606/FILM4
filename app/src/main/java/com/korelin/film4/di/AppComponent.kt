@@ -22,5 +22,5 @@ interface AppComponent {
     fun injectWatchLaterViewModel(watchLaterFragmentViewModel: WatchLaterFragmentViewModel)
     fun injectSelectionsViewModel(selectionsFragmentViewModel: SelectionsFragmentViewModel)
     fun injectDetailsViewModel(detailsFragmentViewModel: DetailsFragmentViewModel)
-    fun injectSettingsViewModel(settingsFragmentViewModel: SettingsFragmentViewModel)  // Новый метод
+    fun injectSettingsViewModel(settingsFragmentViewModel: SettingsFragmentViewModel)
 }
