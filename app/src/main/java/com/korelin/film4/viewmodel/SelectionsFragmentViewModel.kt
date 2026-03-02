@@ -38,11 +38,10 @@ class SelectionsFragmentViewModel : ViewModel() {
     fun loadSelections() {
         _isLoadingLiveData.postValue(true)
 
-        // Тестовые данные с правильными String URL для poster
         val testFilms = listOf(
             Film(
                 title = "Крепкий орешек",
-                poster = "/die_hard.jpg",  // Строка, а не ресурс
+                poster = "/die_hard.jpg",
                 description = "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество...",
                 rating = 8.5,
                 isInFavorites = false
@@ -71,15 +70,12 @@ class SelectionsFragmentViewModel : ViewModel() {
         )
 
         try {
-            // Популярные подборки (фильмы с рейтингом выше 8)
             val popular = testFilms.filter { it.rating >= 8.0 }
             _popularSelectionsLiveData.postValue(popular)
 
-            // Новинки (берем половину списка)
             val new = testFilms.take(testFilms.size / 2)
             _newSelectionsLiveData.postValue(new)
 
-            // Рекомендации (фильмы с рейтингом от 6 до 8)
             val recommended = testFilms.filter { it.rating in 6.0..8.0 }
             _recommendedSelectionsLiveData.postValue(recommended)
 
@@ -94,16 +90,18 @@ class SelectionsFragmentViewModel : ViewModel() {
         loadSelections()
     }
 
-    // Метод для загрузки популярных фильмов из API
     fun loadPopularFromApi() {
         _isLoadingLiveData.postValue(true)
 
         viewModelScope.launch {
             interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-                override fun onSuccess(films: List<Film>) {
-                    val popular = films.filter { it.rating >= 8.0 }
-                    _popularSelectionsLiveData.postValue(popular)
-                    _isLoadingLiveData.postValue(false)
+                override fun onSuccess() {
+                    viewModelScope.launch {
+                        val films = interactor.getFilmsFromDB().value ?: emptyList()
+                        val popular = films.filter { it.rating >= 8.0 }
+                        _popularSelectionsLiveData.postValue(popular)
+                        _isLoadingLiveData.postValue(false)
+                    }
                 }
 
                 override fun onFailure() {
@@ -114,16 +112,18 @@ class SelectionsFragmentViewModel : ViewModel() {
         }
     }
 
-    // Метод для загрузки новинок из API
     fun loadNewFromApi() {
         _isLoadingLiveData.postValue(true)
 
         viewModelScope.launch {
             interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-                override fun onSuccess(films: List<Film>) {
-                    val new = films.take(10) // Первые 10 фильмов как "новинки"
-                    _newSelectionsLiveData.postValue(new)
-                    _isLoadingLiveData.postValue(false)
+                override fun onSuccess() {
+                    viewModelScope.launch {
+                        val films = interactor.getFilmsFromDB().value ?: emptyList()
+                        val new = films.take(10)
+                        _newSelectionsLiveData.postValue(new)
+                        _isLoadingLiveData.postValue(false)
+                    }
                 }
 
                 override fun onFailure() {
@@ -134,16 +134,18 @@ class SelectionsFragmentViewModel : ViewModel() {
         }
     }
 
-    // Метод для загрузки рекомендаций из API
     fun loadRecommendedFromApi() {
         _isLoadingLiveData.postValue(true)
 
         viewModelScope.launch {
             interactor.getFilmsFromApi(1, object : Interactor.ApiCallback {
-                override fun onSuccess(films: List<Film>) {
-                    val recommended = films.filter { it.rating in 6.0..8.0 }
-                    _recommendedSelectionsLiveData.postValue(recommended)
-                    _isLoadingLiveData.postValue(false)
+                override fun onSuccess() {
+                    viewModelScope.launch {
+                        val films = interactor.getFilmsFromDB().value ?: emptyList()
+                        val recommended = films.filter { it.rating in 6.0..8.0 }
+                        _recommendedSelectionsLiveData.postValue(recommended)
+                        _isLoadingLiveData.postValue(false)
+                    }
                 }
 
                 override fun onFailure() {

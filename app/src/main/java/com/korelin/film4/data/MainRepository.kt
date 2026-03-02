@@ -1,5 +1,6 @@
 package com.korelin.film4.data
 
+import androidx.lifecycle.LiveData
 import com.korelin.film4.data.dao.FilmDao
 import com.korelin.film4.data.entity.Film
 import kotlinx.coroutines.Dispatchers
@@ -19,11 +20,7 @@ class MainRepository(private val filmDao: FilmDao) {
         }
     }
 
-    suspend fun getAllFromDB(): List<Film> {
-        return withContext(Dispatchers.IO) {
-            filmDao.getCachedFilms()
-        }
-    }
+    fun getAllFromDB(): LiveData<List<Film>> = filmDao.getCachedFilms()
 
     suspend fun getFilmByTitle(title: String): Film? {
         return withContext(Dispatchers.IO) {
@@ -54,7 +51,6 @@ class MainRepository(private val filmDao: FilmDao) {
             filmDao.getFilmsByRating(minRating)
         }
     }
-
 
     suspend fun getFavoriteFilms(): List<Film> {
         return withContext(Dispatchers.IO) {

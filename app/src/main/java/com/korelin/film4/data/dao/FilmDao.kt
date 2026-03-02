@@ -1,13 +1,14 @@
 package com.korelin.film4.data.dao
 
 import androidx.room.*
+import androidx.lifecycle.LiveData
 import com.korelin.film4.data.entity.Film
 
 @Dao
 interface FilmDao {
 
     @Query("SELECT * FROM cached_films")
-    suspend fun getCachedFilms(): List<Film>
+    fun getCachedFilms(): LiveData<List<Film>>
 
     @Query("SELECT * FROM cached_films WHERE title = :title")
     suspend fun getFilmByTitle(title: String): Film?
@@ -30,7 +31,6 @@ interface FilmDao {
     @Query("SELECT * FROM cached_films WHERE vote_average >= :minRating ORDER BY vote_average DESC")
     suspend fun getFilmsByRating(minRating: Double): List<Film>
 
-    // ДОБАВЬТЕ ЭТИ МЕТОДЫ, ЕСЛИ ИХ НЕТ
     @Query("SELECT * FROM cached_films WHERE is_in_favorites = 1")
     suspend fun getFavoriteFilms(): List<Film>
 

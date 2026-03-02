@@ -11,18 +11,15 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.snackbar.Snackbar
 import com.korelin.film4.MainActivity
 import com.korelin.film4.databinding.FragmentHomeScrollBinding
-import com.korelin.film4.data.entity.Film  // ИСПРАВЛЕННЫЙ ИМПОРТ
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
 import com.korelin.film4.viewmodel.HomeFragmentViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 class HomeFragment : Fragment() {
 
@@ -42,15 +39,14 @@ class HomeFragment : Fragment() {
         ViewModelProvider(this).get(HomeFragmentViewModel::class.java)
     }
 
-    // Слушатель изменений в SharedPreferences
-    private val sharedPreferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-        if (key == "default_category") {
-            // Категория изменилась - обновляем список фильмов
-            viewModel.refresh()
-            val newCategory = sharedPreferences.getString(key, "popular")
-            Toast.makeText(requireContext(), "Категория изменена на: $newCategory", Toast.LENGTH_SHORT).show()
+    private val sharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+            if (key == "default_category") {
+                viewModel.refresh()
+                val newCategory = sharedPreferences.getString(key, "popular")
+                Toast.makeText(requireContext(), "Категория изменена на: $newCategory", Toast.LENGTH_SHORT).show()
+            }
         }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -72,31 +68,31 @@ class HomeFragment : Fragment() {
             filmsList = films
         })
 
-        // Исправлено: используем _ для неиспользуемого параметра
-        viewModel.isLoadingLiveData.observe(viewLifecycleOwner, Observer { _ ->
-            // Можно показать прогресс-бар, если нужно
+        viewModel.isLoadingLiveData.observe(viewLifecycleOwner, Observer { isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.pullToRefresh.isEnabled = !isLoading
         })
 
         viewModel.errorLiveData.observe(viewLifecycleOwner, Observer { error ->
-            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+            Snackbar.make(binding.root, error, Snackbar.LENGTH_LONG)
+                .setAction("Повторить") {
+                    viewModel.refresh()
+                }
+                .show()
         })
 
-        // Первая загрузка
         viewModel.loadFilms()
-
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 1)
     }
 
     override fun onResume() {
         super.onResume()
-        // Используем requireContext() напрямую для получения SharedPreferences
         requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener)
     }
 
     override fun onPause() {
         super.onPause()
-        // Отменяем регистрацию слушателя
         requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener)
     }
@@ -135,9 +131,7 @@ class HomeFragment : Fragment() {
 
     private fun setupPullToRefresh() {
         binding.pullToRefresh.setOnRefreshListener {
-            // Обновляем список
             viewModel.refresh()
-            // Убираем крутящееся колечко
             binding.pullToRefresh.isRefreshing = false
         }
     }
