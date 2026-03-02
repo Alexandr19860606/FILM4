@@ -10,8 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.korelin.film4.databinding.ActivityMainBinding
-import com.korelin.film4.domain.Film
-import com.korelin.film4.view.fragments.*
+import com.korelin.film4.data.entity.Film
+import com.korelin.film4.view.fragments.*  // Импорт всех фрагментов
 
 class MainActivity : AppCompatActivity() {
 
@@ -20,7 +20,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Инициализация View Binding
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -30,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .add(R.id.fragment_placeholder, HomeFragment(), "home")
+                .add(R.id.fragment_placeholder, HomeFragment(), "home")  // Теперь HomeFragment найден
                 .addToBackStack(null)
                 .commit()
         }
@@ -55,28 +54,30 @@ class MainActivity : AppCompatActivity() {
                     changeFragment(fragment ?: HomeFragment(), tag)
                     true
                 }
-
                 R.id.favorites -> {
                     val tag = "favorites"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: FavoritesFragment(), tag)
                     true
                 }
-
                 R.id.watch_later -> {
                     val tag = "watch_later"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: WatchLaterFragment(), tag)
                     true
                 }
-
                 R.id.selections -> {
                     val tag = "selections"
                     val fragment = checkFragmentExistence(tag)
                     changeFragment(fragment ?: SelectionsFragment(), tag)
                     true
                 }
-
+                R.id.settings -> {
+                    val tag = "settings"
+                    val fragment = checkFragmentExistence(tag)
+                    changeFragment(fragment ?: SettingsFragment(), tag)
+                    true
+                }
                 else -> false
             }
         }
