@@ -67,6 +67,11 @@
     <string name="poster_2_new">Терминатор постер</string>
     <string name="poster_3_new">Рэмбо постер</string>
     <string name="poster_4_new">Матрица постер</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <string name="permission_storage">Нет разрешения. Пожалуйста, предоставьте разрешение</string>
+    <string name="downloaded_to_gallery">Сохранено в галерею</string>
+    <string name="open">В галерею</string>
+    <string name="download_error">Ошибка загрузки изображения</string>
+    <string name="retry">Повторить</string>
 </resources>
