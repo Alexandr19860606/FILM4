@@ -5,8 +5,10 @@ import com.korelin.film4.data.PreferenceProvider
 import com.korelin.film4.data.TmdbApi
 import com.korelin.film4.data.entity.Film
 import com.korelin.film4.utils.mapToFilmList
+import com.korelin.film4.utils.toFilmList
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
@@ -46,21 +48,28 @@ class InteractorImpl @Inject constructor(
         return tmdbApi.getFilms(category, apiKey, language, page)
             .mapToFilmList()
             .flatMap { films ->
-                saveFilmsToCache(films)
-                    .andThen(Single.just(films))
+                saveFilmsToCache(films).andThen(Single.just(films))
             }
             .subscribeOn(Schedulers.io())
-            .onErrorResumeNext { throwable ->
-                Single.error(throwable)
-            }
     }
 
     override fun getFilmsByCategoryFromApi(category: String, page: Int): Single<List<Film>> {
         return tmdbApi.getFilmsByCategory(category, apiKey, language, page)
             .mapToFilmList()
             .flatMap { films ->
-                saveFilmsToCache(films)
-                    .andThen(Single.just(films))
+                saveFilmsToCache(films).andThen(Single.just(films))
+            }
+            .subscribeOn(Schedulers.io())
+    }
+
+    override fun searchFilms(query: String, page: Int): Observable<List<Film>> {
+        if (query.length < 3) {
+            return Observable.just(emptyList())
+        }
+
+        return tmdbApi.searchFilms(apiKey, language, query, page)
+            .map { response ->
+                response.tmdbFilms.toFilmList()  // Используем toFilmList() для List<TmdbFilm>
             }
             .subscribeOn(Schedulers.io())
     }

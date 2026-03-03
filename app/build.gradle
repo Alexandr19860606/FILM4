@@ -85,4 +85,7 @@ dependencies {
 
     // SwipeRefreshLayout
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
+
+    // RxJava адаптер для поиска (Observable)
+    implementation 'com.github.akarnokd:rxjava3-retrofit-adapter:3.0.0'
 }

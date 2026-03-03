@@ -1,5 +1,6 @@
 package com.korelin.film4.data
 
+import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -21,4 +22,12 @@ interface TmdbApi {
         @Query("language") language: String,
         @Query("page") page: Int
     ): Single<TmdbResultsDto>
+
+    @GET("3/search/movie")
+    fun searchFilms(
+        @Query("api_key") apiKey: String,
+        @Query("language") language: String,
+        @Query("query") query: String,
+        @Query("page") page: Int
+    ): Observable<TmdbResultsDto>
 }

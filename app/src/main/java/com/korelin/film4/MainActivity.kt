@@ -8,10 +8,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
 import com.korelin.film4.databinding.ActivityMainBinding
 import com.korelin.film4.data.entity.Film
-import com.korelin.film4.view.fragments.*  // Импорт всех фрагментов
+import com.korelin.film4.view.fragments.*
 
 class MainActivity : AppCompatActivity() {
 
@@ -29,19 +28,23 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .add(R.id.fragment_placeholder, HomeFragment(), "home")  // Теперь HomeFragment найден
-                .addToBackStack(null)
+                .add(R.id.fragment_placeholder, HomeFragment(), "home")
                 .commit()
         }
     }
-
-    private fun checkFragmentExistence(tag: String): Fragment? = supportFragmentManager.findFragmentByTag(tag)
 
     private fun changeFragment(fragment: Fragment, tag: String) {
         supportFragmentManager
             .beginTransaction()
             .replace(R.id.fragment_placeholder, fragment, tag)
-            .addToBackStack(null)
+            .addToBackStack(tag)
+            .commit()
+    }
+
+    fun openSearchFragment() {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_placeholder, SearchFragment())
+            .addToBackStack("search")
             .commit()
     }
 
@@ -49,33 +52,23 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigation?.setOnItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.home -> {
-                    val tag = "home"
-                    val fragment = checkFragmentExistence(tag)
-                    changeFragment(fragment ?: HomeFragment(), tag)
+                    changeFragment(HomeFragment(), "home")
                     true
                 }
                 R.id.favorites -> {
-                    val tag = "favorites"
-                    val fragment = checkFragmentExistence(tag)
-                    changeFragment(fragment ?: FavoritesFragment(), tag)
+                    changeFragment(FavoritesFragment(), "favorites")
                     true
                 }
                 R.id.watch_later -> {
-                    val tag = "watch_later"
-                    val fragment = checkFragmentExistence(tag)
-                    changeFragment(fragment ?: WatchLaterFragment(), tag)
+                    changeFragment(WatchLaterFragment(), "watch_later")
                     true
                 }
                 R.id.selections -> {
-                    val tag = "selections"
-                    val fragment = checkFragmentExistence(tag)
-                    changeFragment(fragment ?: SelectionsFragment(), tag)
+                    changeFragment(SelectionsFragment(), "selections")
                     true
                 }
                 R.id.settings -> {
-                    val tag = "settings"
-                    val fragment = checkFragmentExistence(tag)
-                    changeFragment(fragment ?: SettingsFragment(), tag)
+                    changeFragment(SettingsFragment(), "settings")
                     true
                 }
                 else -> false
@@ -129,11 +122,11 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_search -> {
-                Toast.makeText(this, "Поиск", Toast.LENGTH_SHORT).show()
+                openSearchFragment()  // Вызываем метод открытия поиска
                 true
             }
             R.id.action_settings -> {
-                Toast.makeText(this, "Настройки", Toast.LENGTH_SHORT).show()
+                changeFragment(SettingsFragment(), "settings")
                 true
             }
             else -> super.onOptionsItemSelected(item)
