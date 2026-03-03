@@ -4,18 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.korelin.film4.MainActivity
-import com.korelin.film4.R
 import com.korelin.film4.databinding.FragmentWatchLaterBinding
-import com.korelin.film4.domain.Film
-import com.korelin.film4.domain.OnlineService
+import com.korelin.film4.data.entity.Film
 import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
-import com.korelin.film4.view.adapters.ServicesAdapter
 import com.korelin.film4.viewmodel.WatchLaterFragmentViewModel
 
 class WatchLaterFragment : Fragment() {
@@ -24,7 +22,6 @@ class WatchLaterFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
-    private lateinit var servicesAdapter: ServicesAdapter
 
     private var watchLaterList = listOf<Film>()
         set(value) {
@@ -38,14 +35,6 @@ class WatchLaterFragment : Fragment() {
         ViewModelProvider(this).get(WatchLaterFragmentViewModel::class.java)
     }
 
-
-    private val servicesList = listOf(
-        OnlineService("Kion", R.drawable.ic_kion, "https://kion.ru", "Смотреть на Kion"),
-        OnlineService("Okko", R.drawable.ic_okko, "https://okko.tv", "Смотреть на Okko"),
-        OnlineService("Кинопоиск", R.drawable.ic_kinopoisk, "https://kinopoisk.ru", "Смотреть на Кинопоиске"),
-        OnlineService("IVI", R.drawable.ic_ivi, "https://ivi.ru", "Смотреть на IVI")
-    )
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,10 +47,17 @@ class WatchLaterFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
-        setupServicesRecycler()
 
         viewModel.watchLaterListLiveData.observe(viewLifecycleOwner, Observer { films ->
             watchLaterList = films
+        })
+
+        viewModel.isLoadingLiveData.observe(viewLifecycleOwner, Observer { _ ->
+            // Можно показать прогресс-бар
+        })
+
+        viewModel.errorLiveData.observe(viewLifecycleOwner, Observer { error ->
+            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
         })
 
         AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 3)
@@ -76,12 +72,6 @@ class WatchLaterFragment : Fragment() {
 
         binding.watchLaterRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.watchLaterRecycler.adapter = filmsAdapter
-    }
-
-    private fun setupServicesRecycler() {
-        servicesAdapter = ServicesAdapter(servicesList)
-        binding.servicesRecycler.layoutManager = LinearLayoutManager(requireContext())
-        binding.servicesRecycler.adapter = servicesAdapter
     }
 
     private fun updateEmptyState() {

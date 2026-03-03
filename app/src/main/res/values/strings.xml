@@ -55,11 +55,23 @@
     <string name="poster_3">Постер фильма Матрица</string>
     <string name="poster_4">Постер фильма Побег из Шоушенка</string>
 
+    <string name="menu_settings_title_text">Настройки</string>
+    <string name="radio_button_popular">Популярные</string>
+    <string name="radio_button_top_rated">Топ</string>
+    <string name="radio_button_upcoming">Скоро</string>
+    <string name="radio_button_playing">В кинотеатрах</string>
+    <string name="radio_group_header">Подборка на главном экране:</string>
+
     <!-- Для новых постеров -->
     <string name="poster_1_new">Крепкий орешек постер</string>
     <string name="poster_2_new">Терминатор постер</string>
     <string name="poster_3_new">Рэмбо постер</string>
     <string name="poster_4_new">Матрица постер</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <string name="permission_storage">Нет разрешения. Пожалуйста, предоставьте разрешение</string>
+    <string name="downloaded_to_gallery">Сохранено в галерею</string>
+    <string name="open">В галерею</string>
+    <string name="download_error">Ошибка загрузки изображения</string>
+    <string name="retry">Повторить</string>
 </resources>

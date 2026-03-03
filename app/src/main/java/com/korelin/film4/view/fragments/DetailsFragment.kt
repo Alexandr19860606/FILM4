@@ -1,20 +1,33 @@
-package com.korelin.film4
+package com.korelin.film4.view.fragments
 
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.bumptech.glide.Glide
+import com.korelin.film4.MainActivity
+import com.korelin.film4.R
+import com.korelin.film4.data.ApiConstants
 import com.korelin.film4.databinding.FragmentDetailsBinding
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
+import com.korelin.film4.viewmodel.DetailsFragmentViewModel
+import javax.inject.Inject
 
 class DetailsFragment : Fragment() {
 
     private var _binding: FragmentDetailsBinding? = null
     private val binding get() = _binding!!
 
-    private var currentFilm: Film? = null
+    @Inject
+    lateinit var viewModel: DetailsFragmentViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        (requireActivity().application as com.korelin.film4.App).dagger.injectDetailsFragment(this)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -27,49 +40,61 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Настраиваем тулбар
         (requireActivity() as MainActivity).setSupportActionBar(binding.detailsToolbar)
         (requireActivity() as MainActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
         (requireActivity() as MainActivity).supportActionBar?.title = ""
 
-        // Получаем фильм из аргументов
-        currentFilm = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        val film = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             arguments?.getParcelable("film", Film::class.java)
         } else {
             @Suppress("DEPRECATION")
             arguments?.getParcelable("film") as? Film
         }
 
-        currentFilm?.let { film ->
-            binding.toolbarLayout.title = film.title
-            binding.detailsPoster.setImageResource(film.poster)
-            binding.detailsDescription.text = film.description
-
-            updateFavoriteIcon(film.isInFavorites)
+        film?.let {
+            viewModel.loadFilm(it)
+            displayFilm(it)
         }
 
+        viewModel.currentFilmLiveData.observe(viewLifecycleOwner) { updatedFilm ->
+            updatedFilm?.let { displayFilm(it) }
+        }
+
+        setupClickListeners()
+    }
+
+    private fun displayFilm(film: Film) {
+        binding.toolbarLayout.title = film.title
+        binding.detailsDescription.text = film.description
+
+        Glide.with(this)
+            .load(ApiConstants.IMAGES_URL + "w780" + film.poster)
+            .centerCrop()
+            .into(binding.detailsPoster)
+
+        updateFavoriteIcon(film.isInFavorites)
+    }
+
+    private fun setupClickListeners() {
         binding.detailsFabShare.setOnClickListener {
-            currentFilm?.let { film ->
-                val intent = Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TEXT,
-                        "Посмотрите фильм: ${film.title} \n\n ${film.description}")
-                    type = "text/plain"
-                }
-                startActivity(Intent.createChooser(intent, "Поделиться фильмом"))
+            val shareText = viewModel.shareFilm()
+            val intent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, shareText)
+                type = "text/plain"
             }
+            startActivity(Intent.createChooser(intent, "Поделиться фильмом"))
         }
 
         binding.detailsFabFavorites.setOnClickListener {
-            currentFilm?.let { film ->
-                film.isInFavorites = !film.isInFavorites
+            viewModel.toggleFavorite()
+            viewModel.currentFilmLiveData.value?.let { film ->
                 updateFavoriteIcon(film.isInFavorites)
-
                 val message = if (film.isInFavorites)
                     "Добавлено в избранное"
                 else
                     "Удалено из избранного"
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
             }
         }
 

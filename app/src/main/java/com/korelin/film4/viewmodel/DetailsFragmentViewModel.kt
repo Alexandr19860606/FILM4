@@ -3,16 +3,16 @@ package com.korelin.film4.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.korelin.film4.App
-import com.korelin.film4.domain.Film
-import com.korelin.film4.MainActivity
+import com.korelin.film4.data.entity.Film
+import com.korelin.film4.domain.Interactor
+import javax.inject.Inject
 
-class DetailsFragmentViewModel : ViewModel() {
+class DetailsFragmentViewModel @Inject constructor(
+    private val interactor: Interactor
+) : ViewModel() {
 
     private val _currentFilmLiveData = MutableLiveData<Film>()
     val currentFilmLiveData: LiveData<Film> = _currentFilmLiveData
-
-    private var interactor = App.instance.interactor
 
     fun loadFilm(film: Film) {
         _currentFilmLiveData.postValue(film)
