@@ -1,33 +1,66 @@
 package com.korelin.film4.data
 
-import com.korelin.film4.R
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.dao.FilmDao
+import com.korelin.film4.data.entity.Film
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
-class MainRepository {
-    val filmsDataBase = listOf(
-        Film(
-            "Крепкий орешек",
-            R.drawable.die_hard,
-            "Полицейский Джон Макклейн приезжает в Лос-Анджелес на Рождество, чтобы помириться с женой. Но праздник превращается в кошмар, когда небоскреб захватывают террористы.",
-            8.5f
-        ),
-        Film(
-            "Терминатор",
-            R.drawable.terminator,
-            "Киборг-убийца прибывает из будущего в 1984 год, чтобы уничтожить Сару Коннор, будущую мать лидера сопротивления.",
-            7.8f
-        ),
-        Film(
-            "Рэмбо",
-            R.drawable.rambo,
-            "Ветеран войны во Вьетнаме Джон Рэмбо ведет уединенную жизнь, но когда его друга похищает коррумпированный шериф, Рэмбо вынужден применить свои боевые навыки.",
-            6.9f
-        ),
-        Film(
-            "Матрица",
-            R.drawable.matrix,
-            "Программист Томас Андерсон, известный в сети как хакер Нео, узнает правду: мир, в котором он живет - всего лишь виртуальная симуляция.",
-            9.2f
-        )
-    )
+class MainRepository(private val filmDao: FilmDao) {
+
+    suspend fun putToDb(films: List<Film>) {
+        withContext(Dispatchers.IO) {
+            filmDao.insertAll(films)
+        }
+    }
+
+    suspend fun putToDb(film: Film) {
+        withContext(Dispatchers.IO) {
+            filmDao.insert(film)
+        }
+    }
+
+    fun getAllFromDB(): Flow<List<Film>> = filmDao.getCachedFilms()
+
+    suspend fun getFilmByTitle(title: String): Film? {
+        return withContext(Dispatchers.IO) {
+            filmDao.getFilmByTitle(title)
+        }
+    }
+
+    suspend fun clearAllFromDB() {
+        withContext(Dispatchers.IO) {
+            filmDao.clearAll()
+        }
+    }
+
+    suspend fun deleteFilm(film: Film) {
+        withContext(Dispatchers.IO) {
+            filmDao.delete(film)
+        }
+    }
+
+    suspend fun updateFilm(film: Film) {
+        withContext(Dispatchers.IO) {
+            filmDao.update(film)
+        }
+    }
+
+    suspend fun getFilmsByRating(minRating: Double): List<Film> {
+        return withContext(Dispatchers.IO) {
+            filmDao.getFilmsByRating(minRating)
+        }
+    }
+
+    suspend fun getFavoriteFilms(): List<Film> {
+        return withContext(Dispatchers.IO) {
+            filmDao.getFavoriteFilms()
+        }
+    }
+
+    suspend fun updateFavoriteStatus(title: String, isFavorite: Boolean) {
+        withContext(Dispatchers.IO) {
+            filmDao.updateFavoriteStatus(title, isFavorite)
+        }
+    }
 }
