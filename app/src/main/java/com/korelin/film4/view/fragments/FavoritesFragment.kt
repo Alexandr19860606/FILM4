@@ -6,13 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.korelin.film4.MainActivity
 import com.korelin.film4.databinding.FragmentFavoritesBinding
 import com.korelin.film4.data.entity.Film
-import com.korelin.film4.utils.AnimationHelper
 import com.korelin.film4.view.adapters.FilmListRecyclerAdapter
 import com.korelin.film4.viewmodel.FavoritesFragmentViewModel
 
@@ -22,15 +19,6 @@ class FavoritesFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var filmsAdapter: FilmListRecyclerAdapter
-
-    private var favoritesList = listOf<Film>()
-        set(value) {
-            if (field == value) return
-            field = value
-            filmsAdapter.addItems(field)
-            updateEmptyState()
-        }
-
     private val viewModel by lazy {
         ViewModelProvider(this).get(FavoritesFragmentViewModel::class.java)
     }
@@ -47,41 +35,44 @@ class FavoritesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
-
-        viewModel.favoritesListLiveData.observe(viewLifecycleOwner, Observer { films ->
-            favoritesList = films
-        })
-
-        viewModel.isLoadingLiveData.observe(viewLifecycleOwner, Observer { _ ->
-            // Можно показать прогресс-бар
-        })
-
-        viewModel.errorLiveData.observe(viewLifecycleOwner, Observer { error ->
-            Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
-        })
-
-        AnimationHelper.performFragmentCircularRevealAnimation(binding.root, requireActivity(), 2)
+        setupObservers()
     }
 
     private fun setupRecyclerView() {
         filmsAdapter = FilmListRecyclerAdapter(object : FilmListRecyclerAdapter.OnItemClickListener {
             override fun click(film: Film) {
-                (requireActivity() as MainActivity).launchDetailsFragment(film)
+                Toast.makeText(requireContext(), film.title, Toast.LENGTH_SHORT).show()
             }
         })
 
+        // Используем ID из вашего layout
         binding.favoritesRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.favoritesRecycler.adapter = filmsAdapter
     }
 
-    private fun updateEmptyState() {
-        if (favoritesList.isEmpty()) {
-            binding.emptyText.visibility = View.VISIBLE
-            binding.favoritesRecycler.visibility = View.GONE
-        } else {
-            binding.emptyText.visibility = View.GONE
-            binding.favoritesRecycler.visibility = View.VISIBLE
+    private fun setupObservers() {
+        // Наблюдаем за списком избранных фильмов
+        viewModel.favoriteFilmsLiveData.observe(viewLifecycleOwner) { films ->
+            filmsAdapter.addItems(films)
         }
+
+        // Наблюдаем за состоянием загрузки - используем pullToRefresh как индикатор
+        viewModel.isLoadingLiveData.observe(viewLifecycleOwner) { _ ->
+            // Если у вас есть SwipeRefreshLayout, используем его
+            // binding.pullToRefresh.isRefreshing = isLoading
+        }
+
+        // Наблюдаем за ошибками
+        viewModel.errorLiveData.observe(viewLifecycleOwner) { errorMessage ->
+            errorMessage?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refresh()
     }
 
     override fun onDestroyView() {

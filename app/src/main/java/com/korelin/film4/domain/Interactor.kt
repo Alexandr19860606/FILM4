@@ -1,24 +1,25 @@
 package com.korelin.film4.domain
 
 import com.korelin.film4.data.entity.Film
-import com.korelin.film4.utils.Result
-import kotlinx.coroutines.flow.Flow
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.core.Single
 
 interface Interactor {
-    suspend fun getFilmsFromApi(page: Int): Result<List<Film>>
-    suspend fun getFilmsByCategoryFromApi(category: String, page: Int): Result<List<Film>>
+    fun getFilmsFromApi(page: Int): Single<List<Film>>
+    fun getFilmsByCategoryFromApi(category: String, page: Int): Single<List<Film>>
 
-    fun getFilmsFromDB(): Flow<List<Film>>
+    fun getFilmsFromDB(): Flowable<List<Film>>
 
-    suspend fun getFilmByTitle(title: String): Film?
-    suspend fun clearCache()
-    suspend fun deleteFilm(film: Film)
-    suspend fun updateFilm(film: Film)
-    suspend fun getFilmsByRating(minRating: Double): List<Film>
-    suspend fun saveFilmsToCache(films: List<Film>)
+    fun getFilmByTitle(title: String): Single<Film>
+    fun clearCache(): Completable
+    fun deleteFilm(film: Film): Completable
+    fun updateFilm(film: Film): Completable
+    fun getFilmsByRating(minRating: Double): Single<List<Film>>
+    fun saveFilmsToCache(films: List<Film>): Completable
 
-    suspend fun getFavoriteFilms(): List<Film>
-    suspend fun updateFavoriteStatus(title: String, isFavorite: Boolean)
+    fun getFavoriteFilms(): Single<List<Film>>
+    fun updateFavoriteStatus(title: String, isFavorite: Boolean): Completable
 
     fun saveDefaultCategoryToPreferences(category: String)
     fun getDefaultCategoryFromPreferences(): String

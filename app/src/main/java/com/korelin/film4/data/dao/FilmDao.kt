@@ -2,38 +2,40 @@ package com.korelin.film4.data.dao
 
 import androidx.room.*
 import com.korelin.film4.data.entity.Film
-import kotlinx.coroutines.flow.Flow
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.core.Single
 
 @Dao
 interface FilmDao {
 
     @Query("SELECT * FROM cached_films")
-    fun getCachedFilms(): Flow<List<Film>>
+    fun getCachedFilms(): Flowable<List<Film>>
 
     @Query("SELECT * FROM cached_films WHERE title = :title")
-    suspend fun getFilmByTitle(title: String): Film?
+    fun getFilmByTitle(title: String): Single<Film>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(list: List<Film>)
+    fun insertAll(list: List<Film>): Completable
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(film: Film)
+    fun insert(film: Film): Completable
 
     @Update
-    suspend fun update(film: Film)
+    fun update(film: Film): Completable
 
     @Delete
-    suspend fun delete(film: Film)
+    fun delete(film: Film): Completable
 
     @Query("DELETE FROM cached_films")
-    suspend fun clearAll()
+    fun clearAll(): Completable
 
     @Query("SELECT * FROM cached_films WHERE vote_average >= :minRating ORDER BY vote_average DESC")
-    suspend fun getFilmsByRating(minRating: Double): List<Film>
+    fun getFilmsByRating(minRating: Double): Single<List<Film>>
 
     @Query("SELECT * FROM cached_films WHERE is_in_favorites = 1")
-    suspend fun getFavoriteFilms(): List<Film>
+    fun getFavoriteFilms(): Single<List<Film>>
 
     @Query("UPDATE cached_films SET is_in_favorites = :isFavorite WHERE title = :title")
-    suspend fun updateFavoriteStatus(title: String, isFavorite: Boolean)
+    fun updateFavoriteStatus(title: String, isFavorite: Boolean): Completable
 }

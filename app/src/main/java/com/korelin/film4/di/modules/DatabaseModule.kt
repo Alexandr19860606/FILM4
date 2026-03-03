@@ -11,8 +11,8 @@ import javax.inject.Singleton
 @Module
 class DatabaseModule {
 
-    @Singleton
     @Provides
+    @Singleton
     fun provideFilmDao(context: Context): FilmDao =
         AppDatabase.getDatabase(context).filmDao()
 

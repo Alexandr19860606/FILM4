@@ -3,14 +3,13 @@ package com.korelin.film4.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.korelin.film4.App
 import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
-import com.korelin.film4.utils.Result
 import com.korelin.film4.utils.SingleLiveEvent
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
 
 class HomeFragmentViewModel : ViewModel() {
@@ -29,6 +28,7 @@ class HomeFragmentViewModel : ViewModel() {
 
     private var currentPage = 1
     private var isLoading = false
+    private val disposables = CompositeDisposable()
 
     init {
         App.instance.dagger.injectHomeViewModel(this)
@@ -37,11 +37,12 @@ class HomeFragmentViewModel : ViewModel() {
     }
 
     private fun observeFilmsFromDB() {
-        viewModelScope.launch {
-            interactor.getFilmsFromDB().collectLatest { films ->
-                _filmsListLiveData.postValue(films)
-            }
-        }
+        interactor.getFilmsFromDB()
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe { films ->
+                _filmsListLiveData.value = films
+            }.let { disposables.add(it) }
     }
 
     fun loadFilms() {
@@ -50,21 +51,21 @@ class HomeFragmentViewModel : ViewModel() {
         isLoading = true
         _isLoadingLiveData.postValue(true)
 
-        viewModelScope.launch {
-            when (val result = interactor.getFilmsFromApi(currentPage)) {
-                is Result.Success -> {
+        interactor.getFilmsFromApi(currentPage)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { _ ->
                     currentPage++
                     isLoading = false
-                    _isLoadingLiveData.postValue(false)
-                }
-                is Result.Error -> {
-                    _errorLiveData.postValue(result.message)
+                    _isLoadingLiveData.value = false
+                },
+                { error ->
+                    _errorLiveData.value = error.message ?: "Ошибка загрузки"
                     isLoading = false
-                    _isLoadingLiveData.postValue(false)
+                    _isLoadingLiveData.value = false
                 }
-                is Result.Loading -> {}
-            }
-        }
+            ).let { disposables.add(it) }
     }
 
     fun refresh() {
@@ -79,9 +80,17 @@ class HomeFragmentViewModel : ViewModel() {
     }
 
     fun clearCache() {
-        viewModelScope.launch {
-            interactor.clearCache()
-            refresh()
-        }
+        interactor.clearCache()
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { refresh() },
+                { error -> _errorLiveData.value = error.message }
+            ).let { disposables.add(it) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        disposables.clear()
     }
 }

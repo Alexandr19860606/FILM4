@@ -2,65 +2,57 @@ package com.korelin.film4.data
 
 import com.korelin.film4.data.dao.FilmDao
 import com.korelin.film4.data.entity.Film
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.withContext
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.core.Single
+import io.reactivex.rxjava3.schedulers.Schedulers
 
 class MainRepository(private val filmDao: FilmDao) {
 
-    suspend fun putToDb(films: List<Film>) {
-        withContext(Dispatchers.IO) {
-            filmDao.insertAll(films)
-        }
+    fun putToDb(films: List<Film>): Completable {
+        return filmDao.insertAll(films)
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun putToDb(film: Film) {
-        withContext(Dispatchers.IO) {
-            filmDao.insert(film)
-        }
+    fun putToDb(film: Film): Completable {
+        return filmDao.insert(film)
+            .subscribeOn(Schedulers.io())
     }
 
-    fun getAllFromDB(): Flow<List<Film>> = filmDao.getCachedFilms()
+    fun getAllFromDB(): Flowable<List<Film>> = filmDao.getCachedFilms()
 
-    suspend fun getFilmByTitle(title: String): Film? {
-        return withContext(Dispatchers.IO) {
-            filmDao.getFilmByTitle(title)
-        }
+    fun getFilmByTitle(title: String): Single<Film> {
+        return filmDao.getFilmByTitle(title)
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun clearAllFromDB() {
-        withContext(Dispatchers.IO) {
-            filmDao.clearAll()
-        }
+    fun clearAllFromDB(): Completable {
+        return filmDao.clearAll()
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun deleteFilm(film: Film) {
-        withContext(Dispatchers.IO) {
-            filmDao.delete(film)
-        }
+    fun deleteFilm(film: Film): Completable {
+        return filmDao.delete(film)
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun updateFilm(film: Film) {
-        withContext(Dispatchers.IO) {
-            filmDao.update(film)
-        }
+    fun updateFilm(film: Film): Completable {
+        return filmDao.update(film)
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun getFilmsByRating(minRating: Double): List<Film> {
-        return withContext(Dispatchers.IO) {
-            filmDao.getFilmsByRating(minRating)
-        }
+    fun getFilmsByRating(minRating: Double): Single<List<Film>> {
+        return filmDao.getFilmsByRating(minRating)
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun getFavoriteFilms(): List<Film> {
-        return withContext(Dispatchers.IO) {
-            filmDao.getFavoriteFilms()
-        }
+    fun getFavoriteFilms(): Single<List<Film>> {
+        return filmDao.getFavoriteFilms()
+            .subscribeOn(Schedulers.io())
     }
 
-    suspend fun updateFavoriteStatus(title: String, isFavorite: Boolean) {
-        withContext(Dispatchers.IO) {
-            filmDao.updateFavoriteStatus(title, isFavorite)
-        }
+    fun updateFavoriteStatus(title: String, isFavorite: Boolean): Completable {
+        return filmDao.updateFavoriteStatus(title, isFavorite)
+            .subscribeOn(Schedulers.io())
     }
 }

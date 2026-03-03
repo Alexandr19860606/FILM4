@@ -3,13 +3,12 @@ package com.korelin.film4.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.korelin.film4.App
 import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
-import com.korelin.film4.utils.Result
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
 
 class SelectionsFragmentViewModel : ViewModel() {
@@ -32,6 +31,8 @@ class SelectionsFragmentViewModel : ViewModel() {
     private val _errorLiveData = MutableLiveData<String>()
     val errorLiveData: LiveData<String> = _errorLiveData
 
+    private val disposables = CompositeDisposable()
+
     init {
         App.instance.dagger.injectSelectionsViewModel(this)
         observeFilmsFromDB()
@@ -39,58 +40,61 @@ class SelectionsFragmentViewModel : ViewModel() {
     }
 
     private fun observeFilmsFromDB() {
-        viewModelScope.launch {
-            interactor.getFilmsFromDB().collectLatest { films ->
+        interactor.getFilmsFromDB()
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe { films ->
                 updateSelections(films)
-            }
-        }
+            }.let { disposables.add(it) }
     }
 
     private fun updateSelections(films: List<Film>) {
         val popular = films.filter { it.rating >= 8.0 }
-        _popularSelectionsLiveData.postValue(popular)
+        _popularSelectionsLiveData.value = popular
 
         val new = films.take(10)
-        _newSelectionsLiveData.postValue(new)
+        _newSelectionsLiveData.value = new
 
         val recommended = films.filter { it.rating in 6.0..8.0 }
-        _recommendedSelectionsLiveData.postValue(recommended)
+        _recommendedSelectionsLiveData.value = recommended
     }
 
     fun loadSelections() {
         _isLoadingLiveData.postValue(true)
 
-        viewModelScope.launch {
-            when (val result = interactor.getFilmsFromApi(1)) {
-                is Result.Success -> {
-                    _isLoadingLiveData.postValue(false)
+        interactor.getFilmsFromApi(1)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { _isLoadingLiveData.value = false },
+                { error ->
+                    _errorLiveData.value = error.message
+                    _isLoadingLiveData.value = false
                 }
-                is Result.Error -> {
-                    _errorLiveData.postValue(result.message)
-                    _isLoadingLiveData.postValue(false)
-                }
-                is Result.Loading -> {}
-            }
-        }
+            ).let { disposables.add(it) }
     }
 
     fun loadPopularFromApi() {
-        viewModelScope.launch {
-            _isLoadingLiveData.postValue(true)
-            when (val result = interactor.getFilmsFromApi(1)) {
-                is Result.Success -> {
-                    _isLoadingLiveData.postValue(false)
+        _isLoadingLiveData.postValue(true)
+
+        interactor.getFilmsFromApi(1)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { _isLoadingLiveData.value = false },
+                { error ->
+                    _errorLiveData.value = error.message
+                    _isLoadingLiveData.value = false
                 }
-                is Result.Error -> {
-                    _errorLiveData.postValue(result.message)
-                    _isLoadingLiveData.postValue(false)
-                }
-                else -> {}
-            }
-        }
+            ).let { disposables.add(it) }
     }
 
     fun refreshSelections() {
         loadSelections()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        disposables.clear()
     }
 }
