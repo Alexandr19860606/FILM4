@@ -1,13 +1,14 @@
 package com.korelin.film4.domain
 
-import androidx.lifecycle.LiveData
 import com.korelin.film4.data.entity.Film
+import com.korelin.film4.utils.Result
+import kotlinx.coroutines.flow.Flow
 
 interface Interactor {
-    suspend fun getFilmsFromApi(page: Int, callback: ApiCallback)
-    suspend fun getFilmsByCategoryFromApi(category: String, page: Int, callback: ApiCallback)
+    suspend fun getFilmsFromApi(page: Int): Result<List<Film>>
+    suspend fun getFilmsByCategoryFromApi(category: String, page: Int): Result<List<Film>>
 
-    fun getFilmsFromDB(): LiveData<List<Film>>
+    fun getFilmsFromDB(): Flow<List<Film>>
 
     suspend fun getFilmByTitle(title: String): Film?
     suspend fun clearCache()
@@ -23,9 +24,4 @@ interface Interactor {
     fun getDefaultCategoryFromPreferences(): String
     fun shouldRefreshCache(): Boolean
     fun saveLastUpdateTime(time: Long)
-
-    interface ApiCallback {
-        fun onSuccess()
-        fun onFailure()
-    }
 }

@@ -1,9 +1,9 @@
 package com.korelin.film4.data
 
-import androidx.lifecycle.LiveData
 import com.korelin.film4.data.dao.FilmDao
 import com.korelin.film4.data.entity.Film
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 class MainRepository(private val filmDao: FilmDao) {
@@ -20,7 +20,7 @@ class MainRepository(private val filmDao: FilmDao) {
         }
     }
 
-    fun getAllFromDB(): LiveData<List<Film>> = filmDao.getCachedFilms()
+    fun getAllFromDB(): Flow<List<Film>> = filmDao.getCachedFilms()
 
     suspend fun getFilmByTitle(title: String): Film? {
         return withContext(Dispatchers.IO) {

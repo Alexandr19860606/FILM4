@@ -7,7 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.korelin.film4.App
 import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
+import com.korelin.film4.utils.Result
 import com.korelin.film4.utils.SingleLiveEvent
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -16,7 +18,8 @@ class HomeFragmentViewModel : ViewModel() {
     @Inject
     lateinit var interactor: Interactor
 
-    val filmsListLiveData: LiveData<List<Film>>
+    private val _filmsListLiveData = MutableLiveData<List<Film>>()
+    val filmsListLiveData: LiveData<List<Film>> = _filmsListLiveData
 
     private val _isLoadingLiveData = MutableLiveData<Boolean>()
     val isLoadingLiveData: LiveData<Boolean> = _isLoadingLiveData
@@ -29,8 +32,16 @@ class HomeFragmentViewModel : ViewModel() {
 
     init {
         App.instance.dagger.injectHomeViewModel(this)
-        filmsListLiveData = interactor.getFilmsFromDB()
+        observeFilmsFromDB()
         loadFilms()
+    }
+
+    private fun observeFilmsFromDB() {
+        viewModelScope.launch {
+            interactor.getFilmsFromDB().collectLatest { films ->
+                _filmsListLiveData.postValue(films)
+            }
+        }
     }
 
     fun loadFilms() {
@@ -40,19 +51,19 @@ class HomeFragmentViewModel : ViewModel() {
         _isLoadingLiveData.postValue(true)
 
         viewModelScope.launch {
-            interactor.getFilmsFromApi(currentPage, object : Interactor.ApiCallback {
-                override fun onSuccess() {
-                    isLoading = false
-                    _isLoadingLiveData.postValue(false)
+            when (val result = interactor.getFilmsFromApi(currentPage)) {
+                is Result.Success -> {
                     currentPage++
-                }
-
-                override fun onFailure() {
-                    _errorLiveData.postValue("Ошибка загрузки данных с сервера")
                     isLoading = false
                     _isLoadingLiveData.postValue(false)
                 }
-            })
+                is Result.Error -> {
+                    _errorLiveData.postValue(result.message)
+                    isLoading = false
+                    _isLoadingLiveData.postValue(false)
+                }
+                is Result.Loading -> {}
+            }
         }
     }
 

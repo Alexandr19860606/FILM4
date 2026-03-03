@@ -1,14 +1,13 @@
 package com.korelin.film4.domain
 
-import androidx.lifecycle.LiveData
 import com.korelin.film4.data.MainRepository
 import com.korelin.film4.data.PreferenceProvider
 import com.korelin.film4.data.TmdbApi
-import com.korelin.film4.data.TmdbFilm
 import com.korelin.film4.data.entity.Film
-import kotlinx.coroutines.CoroutineScope
+import com.korelin.film4.utils.Result
+import com.korelin.film4.utils.toFilmList
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,7 +22,7 @@ class InteractorImpl @Inject constructor(
     private val apiKey = "42af71405fa531ac64c3beefe3a615a4"
     private val language = "ru-RU"
 
-    override fun getFilmsFromDB(): LiveData<List<Film>> = repository.getAllFromDB()
+    override fun getFilmsFromDB(): Flow<List<Film>> = repository.getAllFromDB()
 
     override suspend fun getFilmByTitle(title: String): Film? = repository.getFilmByTitle(title)
 
@@ -42,66 +41,39 @@ class InteractorImpl @Inject constructor(
 
     override suspend fun saveFilmsToCache(films: List<Film>) = repository.putToDb(films)
 
-    private fun convertToFilms(tmdbFilms: List<TmdbFilm>): List<Film> {
-        return tmdbFilms.map { tmdbFilm ->
-            Film(
-                id = tmdbFilm.id,
-                title = tmdbFilm.title,
-                poster = tmdbFilm.posterPath,
-                description = tmdbFilm.overview,
-                rating = tmdbFilm.voteAverage,
-                isInFavorites = false
-            )
-        }
-    }
-
-    override suspend fun getFilmsFromApi(page: Int, callback: Interactor.ApiCallback) {
-        CoroutineScope(Dispatchers.IO).launch {
+    override suspend fun getFilmsFromApi(page: Int): Result<List<Film>> {
+        return withContext(Dispatchers.IO) {
             try {
                 val category = preferenceProvider.getDefaultCategory()
                 val response = tmdbApi.getFilms(category, apiKey, language, page).execute()
 
                 if (response.isSuccessful) {
-                    val tmdbFilms = response.body()?.tmdbFilms ?: emptyList()
-                    val films = convertToFilms(tmdbFilms)
+                    val films = response.body()?.tmdbFilms?.toFilmList() ?: emptyList()
                     saveFilmsToCache(films)
-                    withContext(Dispatchers.Main) {
-                        callback.onSuccess()
-                    }
+                    Result.Success(films)
                 } else {
-                    withContext(Dispatchers.Main) {
-                        callback.onFailure()
-                    }
+                    Result.Error("Ошибка сервера: ${response.code()}")
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    callback.onFailure()
-                }
+                Result.Error("Ошибка соединения: ${e.message}", e)
             }
         }
     }
 
-    override suspend fun getFilmsByCategoryFromApi(category: String, page: Int, callback: Interactor.ApiCallback) {
-        CoroutineScope(Dispatchers.IO).launch {
+    override suspend fun getFilmsByCategoryFromApi(category: String, page: Int): Result<List<Film>> {
+        return withContext(Dispatchers.IO) {
             try {
                 val response = tmdbApi.getFilmsByCategory(category, apiKey, language, page).execute()
 
                 if (response.isSuccessful) {
-                    val tmdbFilms = response.body()?.tmdbFilms ?: emptyList()
-                    val films = convertToFilms(tmdbFilms)
+                    val films = response.body()?.tmdbFilms?.toFilmList() ?: emptyList()
                     saveFilmsToCache(films)
-                    withContext(Dispatchers.Main) {
-                        callback.onSuccess()
-                    }
+                    Result.Success(films)
                 } else {
-                    withContext(Dispatchers.Main) {
-                        callback.onFailure()
-                    }
+                    Result.Error("Ошибка сервера: ${response.code()}")
                 }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    callback.onFailure()
-                }
+                Result.Error("Ошибка соединения: ${e.message}", e)
             }
         }
     }

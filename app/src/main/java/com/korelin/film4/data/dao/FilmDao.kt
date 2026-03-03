@@ -1,14 +1,14 @@
 package com.korelin.film4.data.dao
 
 import androidx.room.*
-import androidx.lifecycle.LiveData
 import com.korelin.film4.data.entity.Film
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FilmDao {
 
     @Query("SELECT * FROM cached_films")
-    fun getCachedFilms(): LiveData<List<Film>>
+    fun getCachedFilms(): Flow<List<Film>>
 
     @Query("SELECT * FROM cached_films WHERE title = :title")
     suspend fun getFilmByTitle(title: String): Film?
