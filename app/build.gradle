@@ -40,6 +40,7 @@ android {
 }
 
 dependencies {
+    implementation project(':remote_module')
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
@@ -89,3 +90,5 @@ dependencies {
     // RxJava адаптер для поиска (Observable)
     implementation 'com.github.akarnokd:rxjava3-retrofit-adapter:3.0.0'
 }
+
+apply from: "$project.rootDir/versions.gradle"

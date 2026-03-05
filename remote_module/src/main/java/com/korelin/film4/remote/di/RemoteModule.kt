@@ -1,15 +1,13 @@
-package com.korelin.film4.di.modules
+package com.korelin.film4.remote.di
 
-import com.korelin.film4.BuildConfig
-import com.korelin.film4.data.ApiConstants
-import com.korelin.film4.data.TmdbApi
+import com.korelin.film4.remote.api.TmdbApi
+import com.korelin.film4.remote.entity.ApiConstants
 import dagger.Module
 import dagger.Provides
-import hu.akarnokd.rxjava3.retrofit.RxJava3CallAdapterFactory  // Другой адаптер для Observable
+import hu.akarnokd.rxjava3.retrofit.RxJava3CallAdapterFactory
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
-import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory as RxJava3CallAdapterFactorySingle
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -23,9 +21,7 @@ class RemoteModule {
         .callTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(HttpLoggingInterceptor().apply {
-            if (BuildConfig.DEBUG) {
-                level = HttpLoggingInterceptor.Level.BASIC
-            }
+            level = HttpLoggingInterceptor.Level.BASIC
         })
         .build()
 
@@ -34,8 +30,7 @@ class RemoteModule {
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit = Retrofit.Builder()
         .baseUrl(ApiConstants.BASE_URL)
         .addConverterFactory(GsonConverterFactory.create())
-        .addCallAdapterFactory(RxJava3CallAdapterFactorySingle.create()) // для Single
-        .addCallAdapterFactory(RxJava3CallAdapterFactory.create())      // для Observable (новый)
+        .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
         .client(okHttpClient)
         .build()
 

@@ -1,4 +1,4 @@
-package com.korelin.film4.data
+package com.korelin.film4.remote.entity
 
 object ApiConstants {
     const val BASE_URL = "https://api.themoviedb.org/"

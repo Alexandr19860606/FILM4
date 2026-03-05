@@ -1,7 +1,7 @@
 package com.korelin.film4.di.modules
 
 import android.content.Context
-import com.korelin.film4.data.MainRepository
+import androidx.room.Room
 import com.korelin.film4.data.dao.FilmDao
 import com.korelin.film4.data.db.AppDatabase
 import dagger.Module
@@ -13,10 +13,17 @@ class DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideFilmDao(context: Context): FilmDao =
-        AppDatabase.getDatabase(context).filmDao()
+    fun provideAppDatabase(context: Context): AppDatabase {
+        return Room.databaseBuilder(
+            context.applicationContext,
+            AppDatabase::class.java,
+            "films_database"
+        ).build()
+    }
 
     @Provides
     @Singleton
-    fun provideRepository(filmDao: FilmDao): MainRepository = MainRepository(filmDao)
+    fun provideFilmDao(appDatabase: AppDatabase): FilmDao {
+        return appDatabase.filmDao()
+    }
 }

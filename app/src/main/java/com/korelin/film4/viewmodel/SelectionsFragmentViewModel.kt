@@ -34,7 +34,7 @@ class SelectionsFragmentViewModel : ViewModel() {
     private val disposables = CompositeDisposable()
 
     init {
-        App.instance.dagger.injectSelectionsViewModel(this)
+        App.instance.dagger.inject(this)
         observeFilmsFromDB()
         loadSelections()
     }

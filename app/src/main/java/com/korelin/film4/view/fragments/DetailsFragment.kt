@@ -10,7 +10,7 @@ import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import com.korelin.film4.MainActivity
 import com.korelin.film4.R
-import com.korelin.film4.data.ApiConstants
+import com.korelin.film4.remote.entity.ApiConstants
 import com.korelin.film4.databinding.FragmentDetailsBinding
 import com.korelin.film4.data.entity.Film
 import com.korelin.film4.viewmodel.DetailsFragmentViewModel
@@ -26,7 +26,7 @@ class DetailsFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (requireActivity().application as com.korelin.film4.App).dagger.injectDetailsFragment(this)
+        (requireActivity().application as com.korelin.film4.App).dagger.inject(this)
     }
 
     override fun onCreateView(
@@ -68,7 +68,7 @@ class DetailsFragment : Fragment() {
         binding.detailsDescription.text = film.description
 
         Glide.with(this)
-            .load(ApiConstants.IMAGES_URL + "w780" + film.poster)
+            .load(com.korelin.film4.remote.entity.ApiConstants.IMAGES_URL + "w780" + film.poster)
             .centerCrop()
             .into(binding.detailsPoster)
 

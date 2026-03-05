@@ -31,7 +31,7 @@ class HomeFragmentViewModel : ViewModel() {
     private val disposables = CompositeDisposable()
 
     init {
-        App.instance.dagger.injectHomeViewModel(this)
+        App.instance.dagger.inject(this)
         observeFilmsFromDB()
         loadFilms()
     }

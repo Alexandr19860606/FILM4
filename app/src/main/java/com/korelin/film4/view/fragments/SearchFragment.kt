@@ -30,7 +30,7 @@ class SearchFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (requireActivity().application as com.korelin.film4.App).dagger.injectSearchFragment(this)
+        (requireActivity().application as com.korelin.film4.App).dagger.inject(this)
     }
 
     override fun onCreateView(

@@ -1,4 +1,4 @@
-package com.korelin.film4.data
+package com.korelin.film4.remote.entity
 
 import com.google.gson.annotations.SerializedName
 

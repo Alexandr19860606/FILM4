@@ -8,6 +8,7 @@ import com.korelin.film4.data.entity.Film
 import com.korelin.film4.domain.Interactor
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.kotlin.addTo
 import io.reactivex.rxjava3.schedulers.Schedulers
 import javax.inject.Inject
 
@@ -28,7 +29,7 @@ class FavoritesFragmentViewModel : ViewModel() {
     private val disposables = CompositeDisposable()
 
     init {
-        App.instance.dagger.injectFavoritesViewModel(this)
+        App.instance.dagger.inject(this)
         loadFavoriteFilms()
     }
 
@@ -44,10 +45,10 @@ class FavoritesFragmentViewModel : ViewModel() {
                     _isLoadingLiveData.value = false
                 },
                 { error ->
-                    _errorLiveData.value = error.message ?: "Ошибка загрузки избранных фильмов"
+                    _errorLiveData.value = error.message
                     _isLoadingLiveData.value = false
                 }
-            ).let { disposables.add(it) }
+            ).addTo(disposables)
     }
 
     fun removeFromFavorites(film: Film) {
@@ -55,14 +56,11 @@ class FavoritesFragmentViewModel : ViewModel() {
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
-                {
-                    loadFavoriteFilms() // Перезагружаем список после удаления
-                },
-                { error ->
-                    _errorLiveData.value = error.message ?: "Ошибка удаления из избранного"
-                }
-            ).let { disposables.add(it) }
+                { loadFavoriteFilms() },
+                { error -> _errorLiveData.value = error.message }
+            ).addTo(disposables)
     }
+
 
     fun refresh() {
         loadFavoriteFilms()

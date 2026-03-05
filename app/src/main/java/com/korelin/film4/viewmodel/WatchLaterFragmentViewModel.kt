@@ -25,7 +25,7 @@ class WatchLaterFragmentViewModel : ViewModel() {
     private val watchLaterList = mutableListOf<Film>()
 
     init {
-        App.instance.dagger.injectWatchLaterViewModel(this)
+        App.instance.dagger.inject(this)
         loadWatchLater()
     }
 

@@ -16,7 +16,7 @@ class SettingsFragmentViewModel : ViewModel() {
     val categoryPropertyLiveData: LiveData<String> = _categoryPropertyLiveData
 
     init {
-        App.instance.dagger.injectSettingsViewModel(this)
+        App.instance.dagger.inject(this)
         getCategoryProperty()
     }
 
