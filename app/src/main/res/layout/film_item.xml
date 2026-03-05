@@ -6,7 +6,7 @@
     <data>
         <variable
             name="film"
-            type="com.korelin.film4.domain.Film" />
+            type="com.korelin.film4.data.entity.Film" />
         <variable
             name="adapter"
             type="com.korelin.film4.view.adapters.FilmListRecyclerAdapter" />

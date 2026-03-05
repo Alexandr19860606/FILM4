@@ -1,0 +1,15 @@
+ext {
+    daggerVersion = '2.48'
+    retrofitVersion = '2.9.0'
+    okhttpVersion = '4.12.0'
+    rxjavaVersion = '3.1.5'
+
+    dagger = "com.google.dagger:dagger:$daggerVersion"
+    daggerCompiler = "com.google.dagger:dagger-compiler:$daggerVersion"
+
+    retrofit = "com.squareup.retrofit2:retrofit:$retrofitVersion"
+    converterGson = "com.squareup.retrofit2:converter-gson:$retrofitVersion"
+    loggingInterceptor = "com.squareup.okhttp3:logging-interceptor:$okhttpVersion"
+    rxjavaAdapter = "com.github.akarnokd:rxjava3-retrofit-adapter:3.0.0"
+    rxjava = "io.reactivex.rxjava3:rxjava:$rxjavaVersion"
+}

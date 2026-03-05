@@ -1,18 +1,73 @@
 package com.korelin.film4.viewmodel
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.korelin.film4.App
-import com.korelin.film4.domain.Film
+import com.korelin.film4.data.entity.Film
+import com.korelin.film4.domain.Interactor
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.kotlin.addTo
+import io.reactivex.rxjava3.schedulers.Schedulers
+import javax.inject.Inject
 
 class FavoritesFragmentViewModel : ViewModel() {
-    val favoritesListLiveData: MutableLiveData<List<Film>> = MutableLiveData()
-    private var interactor = App.instance.interactor
+
+    @Inject
+    lateinit var interactor: Interactor
+
+    private val _favoriteFilmsLiveData = MutableLiveData<List<Film>>()
+    val favoriteFilmsLiveData: LiveData<List<Film>> = _favoriteFilmsLiveData
+
+    private val _isLoadingLiveData = MutableLiveData<Boolean>()
+    val isLoadingLiveData: LiveData<Boolean> = _isLoadingLiveData
+
+    private val _errorLiveData = MutableLiveData<String>()
+    val errorLiveData: LiveData<String> = _errorLiveData
+
+    private val disposables = CompositeDisposable()
 
     init {
+        App.instance.dagger.inject(this)
+        loadFavoriteFilms()
+    }
 
-        val allFilms = interactor.getFilmsDB()
-        val favorites = allFilms.filter { it.isInFavorites }
-        favoritesListLiveData.postValue(favorites)
+    fun loadFavoriteFilms() {
+        _isLoadingLiveData.postValue(true)
+
+        interactor.getFavoriteFilms()
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { films ->
+                    _favoriteFilmsLiveData.value = films
+                    _isLoadingLiveData.value = false
+                },
+                { error ->
+                    _errorLiveData.value = error.message
+                    _isLoadingLiveData.value = false
+                }
+            ).addTo(disposables)
+    }
+
+    fun removeFromFavorites(film: Film) {
+        interactor.updateFavoriteStatus(film.title, false)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { loadFavoriteFilms() },
+                { error -> _errorLiveData.value = error.message }
+            ).addTo(disposables)
+    }
+
+
+    fun refresh() {
+        loadFavoriteFilms()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        disposables.clear()
     }
 }
